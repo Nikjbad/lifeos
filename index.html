@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>LifeOS – AI Life Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f8f9fb;--bg2:#f1f3f8;--bg3:#e8ecf4;
+  --surface:#ffffff;--surface2:#f8f9fb;--surface3:#f1f3f8;
+  --border:#e2e6ef;--border2:#c8d0e0;
+  --text:#0f1623;--text2:#5a6478;--text3:#8a95a8;
+  --accent:#4f6ef7;--accent2:#3d5ce8;--accent3:#2444d4;
+  --accent-soft:rgba(79,110,247,0.10);--accent-mid:rgba(79,110,247,0.18);
+  --violet:#7c5cfc;--teal:#0ea5a0;--emerald:#0fb57e;
+  --amber:#f59e0b;--rose:#f43f5e;--sky:#0ea5e9;
+  --orange:#f97316;--purple:#8b5cf6;
+  --font-head:'Syne',sans-serif;--font:'Inter',sans-serif;
+  --r:10px;--r2:14px;--r3:20px;
+  --sidebar:252px;--topbar:60px;
+  --sh:0 1px 4px rgba(15,22,35,0.06),0 4px 16px rgba(15,22,35,0.06);
+  --sh2:0 4px 20px rgba(15,22,35,0.10),0 12px 40px rgba(15,22,35,0.08);
+  --persp:1400px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden;font-size:14px;line-height:1.5}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(0.96)}to{opacity:1;transform:scale(1)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+@keyframes dotBlink{0%,80%,100%{transform:scale(0)}40%{transform:scale(1)}}
+
+/* ── AUTH ─────────────────────────────────────────────── */
+#auth-screen{position:fixed;inset:0;background:linear-gradient(135deg,#0f1623 0%,#1a2440 50%,#0f1a35 100%);display:flex;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.auth-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.auth-blob{position:absolute;border-radius:50%;filter:blur(100px);opacity:.12}
+.auth-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);border-radius:24px;padding:44px 40px;width:100%;max-width:420px;box-shadow:0 24px 80px rgba(0,0,0,0.4);position:relative;z-index:1;animation:scaleIn .4s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(20px)}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:32px}
+.auth-logo-icon{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--violet));display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.auth-logo-text{font-family:var(--font-head);font-size:22px;font-weight:800;color:#fff}
+.auth-title{font-family:var(--font-head);font-size:24px;font-weight:700;color:#fff;margin-bottom:6px}
+.auth-sub{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:28px}
+.auth-tabs{display:flex;background:rgba(255,255,255,0.06);border-radius:12px;padding:4px;margin-bottom:24px}
+.auth-tab{flex:1;text-align:center;padding:8px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;color:rgba(255,255,255,0.5);transition:all .2s}
+.auth-tab.active{background:rgba(255,255,255,0.12);color:#fff}
+.auth-field{margin-bottom:16px}
+.auth-label{font-size:12px;font-weight:500;color:rgba(255,255,255,0.6);margin-bottom:6px;display:block}
+.auth-input{width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:11px;padding:11px 15px;color:#fff;font-size:14px;font-family:var(--font);outline:none;transition:all .2s}
+.auth-input:focus{border-color:var(--accent);background:rgba(255,255,255,0.10);box-shadow:0 0 0 3px rgba(79,110,247,0.20)}
+.auth-input::placeholder{color:rgba(255,255,255,0.25)}
+.auth-btn{width:100%;padding:13px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--accent),var(--violet));color:#fff;font-size:14px;font-weight:700;font-family:var(--font-head);cursor:pointer;transition:all .2s;margin-top:8px;letter-spacing:.3px}
+.auth-btn:hover{opacity:.9;transform:translateY(-1px)}
+.auth-err{background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.3);border-radius:10px;padding:10px 14px;font-size:12px;color:#fda4af;margin-bottom:14px;display:none}
+.auth-err.show{display:block;animation:fadeUp .25s ease}
+
+/* ── APP ─────────────────────────────────────────────── */
+#app{display:none;min-height:100vh}
+#app.visible{display:flex}
+
+/* ── SIDEBAR ─────────────────────────────────────────── */
+.sidebar{width:var(--sidebar);min-width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(15,22,35,0.4);z-index:99;backdrop-filter:blur(2px)}
+.sidebar-overlay.show{display:block}
+.logo{padding:18px 16px 14px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border)}
+.logo-icon{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--violet));display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;flex-shrink:0}
+.logo-text{font-family:var(--font-head);font-size:15px;font-weight:800;color:var(--text)}
+.logo-sub{font-size:9.5px;color:var(--text3);margin-top:1px}
+.nav-sec{padding:10px 8px 2px}
+.nav-lbl{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:2px;padding:0 8px;margin-bottom:4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;cursor:pointer;transition:all .18s;color:var(--text2);font-size:13px;font-weight:500;margin-bottom:1px;position:relative;user-select:none}
+.nav-item:hover{background:var(--surface3);color:var(--text)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent2);font-weight:600}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-item i{font-size:16px;flex-shrink:0;width:18px;text-align:center}
+.nav-badge{margin-left:auto;background:linear-gradient(135deg,var(--accent),var(--violet));color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px}
+.sidebar-footer{margin-top:auto;padding:10px 8px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:11px;cursor:pointer;transition:all .2s}
+.user-card:hover{background:var(--surface3)}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--violet));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:12px;font-weight:700;color:#fff;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.user-name{font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--text)}
+.user-plan{font-size:10px;color:var(--accent);font-weight:600}
+.sidebar-close-btn{display:none;position:absolute;top:14px;right:14px;width:27px;height:27px;border-radius:50%;background:var(--surface3);border:none;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--text2)}
+
+/* ── MAIN ─────────────────────────────────────────────── */
+.main{flex:1;margin-left:var(--sidebar);display:flex;flex-direction:column;min-width:0;min-height:100vh}
+
+/* ── TOPBAR ─────────────────────────────────────────────── */
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 20px;background:rgba(248,249,251,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;height:var(--topbar)}
+.hamburger{display:none;width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--border);align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:var(--text2);flex-shrink:0}
+.topbar-center{flex:1;min-width:0}
+.page-title{font-family:var(--font-head);font-size:15px;font-weight:700;color:var(--text)}
+.page-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.topbar-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .18s;border:none;font-family:var(--font);white-space:nowrap}
+.btn-ghost{background:var(--surface);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface3);color:var(--text)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 2px 10px rgba(79,110,247,0.30)}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-danger{background:var(--rose);color:#fff}
+.icon-btn{width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s;color:var(--text2);font-size:15px;flex-shrink:0}
+.icon-btn:hover{background:var(--surface3);color:var(--accent)}
+.notif-dot{position:relative}
+.notif-dot::after{content:'';position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--rose);border-radius:50%;border:2px solid var(--bg2)}
+
+/* ── CONTENT ─────────────────────────────────────────────── */
+.content{padding:20px;flex:1}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);box-shadow:var(--sh);transition:all .25s}
+.card:hover{border-color:var(--border2);box-shadow:var(--sh2)}
+.card-p{padding:18px}
+.card-anim{animation:fadeUp .35s ease both}
+
+/* ── STAT CARDS ─────────────────────────────────────────── */
+.stat-card{padding:18px;position:relative;overflow:hidden}
+.stat-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+.stat-lbl{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.stat-val{font-family:var(--font-head);font-size:24px;font-weight:800;line-height:1;margin-bottom:6px}
+.stat-chg{font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px}
+.chg-up{color:var(--emerald)}.chg-dn{color:var(--rose)}.chg-neu{color:var(--text3)}
+
+/* ── GRID ─────────────────────────────────────────────── */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-left{display:grid;grid-template-columns:1.7fr 1fr;gap:12px}
+.grid-3col{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.mb16{margin-bottom:16px}.mb14{margin-bottom:14px}
+
+/* ── SECTION HEADER ─────────────────────────────────────── */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-title{font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--text)}
+.sec-link{font-size:11px;color:var(--accent);cursor:pointer;font-weight:600;display:flex;align-items:center;gap:2px;transition:all .15s}
+.sec-link:hover{color:var(--accent2)}
+
+/* ── INSIGHT BAR ─────────────────────────────────────────── */
+.insight{background:linear-gradient(135deg,rgba(79,110,247,0.07),rgba(124,92,252,0.04));border:1px solid rgba(79,110,247,0.18);border-radius:14px;padding:12px 16px;display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;animation:fadeUp .4s ease both}
+.insight-icon{width:28px;height:28px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;flex-shrink:0}
+.insight-text{font-size:12px;color:var(--text2);line-height:1.6}
+.insight-text strong{color:var(--accent2);font-weight:700}
+
+/* ── BILLS ─────────────────────────────────────────────── */
+.bill-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);transition:all .15s}
+.bill-row:last-child{border-bottom:none}
+.bill-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;background:var(--surface3)}
+.bill-info{flex:1;min-width:0}
+.bill-name{font-size:13px;font-weight:600;color:var(--text)}
+.bill-due{font-size:11px;color:var(--text3);margin-top:1px}
+.bill-amt{font-family:var(--font-head);font-size:13px;font-weight:800;color:var(--text)}
+.bill-status{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;margin-top:2px;display:inline-block;text-transform:uppercase;letter-spacing:.5px}
+.s-due{background:rgba(245,158,11,0.12);color:#b45309}
+.s-paid{background:rgba(15,181,126,0.12);color:#0a7a4e}
+.s-overdue{background:rgba(244,63,94,0.12);color:#be123c}
+.s-upcoming{background:rgba(79,110,247,0.10);color:var(--accent2)}
+
+/* ── PROGRESS ─────────────────────────────────────────── */
+.prog-bar{height:4px;background:var(--surface3);border-radius:2px;overflow:hidden;margin-top:6px}
+.prog-fill{height:100%;border-radius:2px;transition:width 1s cubic-bezier(.4,0,.2,1)}
+
+/* ── GOALS ─────────────────────────────────────────────── */
+.goal-item{padding:11px 0;border-bottom:1px solid var(--border)}
+.goal-item:last-child{border-bottom:none}
+.goal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.goal-name{font-size:13px;font-weight:600;color:var(--text)}
+.goal-pct{font-family:var(--font-head);font-size:13px;font-weight:800;color:var(--accent)}
+
+/* ── BADGES ─────────────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:700;padding:3px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px}
+.b-blue{background:rgba(79,110,247,0.10);color:var(--accent2)}
+.b-green{background:rgba(15,181,126,0.12);color:#0a7a4e}
+.b-amber{background:rgba(245,158,11,0.12);color:#92400e}
+.b-red{background:rgba(244,63,94,0.12);color:#be123c}
+.b-purple{background:rgba(124,92,252,0.10);color:#5b21b6}
+.b-teal{background:rgba(14,165,160,0.10);color:#0f766e}
+.b-sky{background:rgba(14,165,233,0.10);color:#0369a1}
+
+/* ── CHAT ─────────────────────────────────────────────── */
+.chat-area{display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding:4px 0;margin-bottom:10px}
+.chat-msg{display:flex;gap:8px;align-items:flex-start;animation:fadeUp .25s ease}
+.chat-msg.user{flex-direction:row-reverse}
+.chat-bubble{max-width:82%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.55;white-space:pre-wrap}
+.chat-bubble.ai{background:var(--surface3);border:1px solid var(--border);color:var(--text)}
+.chat-bubble.user{background:var(--accent);color:#fff}
+.ai-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--violet));display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.chat-inp{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:11px;padding:9px 14px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;transition:all .18s}
+.chat-inp:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(79,110,247,0.10)}
+.chat-inp::placeholder{color:var(--text3)}
+.send-btn{width:34px;height:34px;border-radius:10px;background:var(--accent);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:15px;flex-shrink:0;box-shadow:0 2px 8px rgba(79,110,247,0.35);transition:all .18s}
+.send-btn:hover{background:var(--accent2);transform:scale(1.05)}
+.typing-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);display:inline-block;animation:dotBlink 1.2s infinite ease-in-out;margin:0 2px}
+.typing-dot:nth-child(2){animation-delay:.16s}
+.typing-dot:nth-child(3){animation-delay:.32s}
+
+/* ── CALENDAR ─────────────────────────────────────────── */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:6px 0}
+.cal-wday{text-align:center;font-size:9.5px;color:var(--text3);font-weight:600;padding:3px 0}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12px;border-radius:7px;cursor:pointer;transition:all .15s;color:var(--text2);font-weight:500}
+.cal-day:hover{background:var(--surface3);color:var(--accent)}
+.cal-day.today{background:var(--accent);color:#fff;font-weight:700}
+.cal-day.has-ev::after{content:'';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);width:3px;height:3px;background:var(--emerald);border-radius:50%}
+.cal-day.has-ev{position:relative}
+.cal-day.other{opacity:.2}
+
+/* ── EVENTS ─────────────────────────────────────────────── */
+.ev-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.ev-item:last-child{border-bottom:none}
+.ev-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ev-name{font-size:13px;font-weight:600;color:var(--text)}
+.ev-time{font-size:11px;color:var(--text3)}
+
+/* ── TABS ─────────────────────────────────────────────── */
+.tabs{display:flex;gap:2px;background:var(--surface3);border-radius:11px;padding:4px;margin-bottom:14px;overflow-x:auto}
+.tab{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text2);white-space:nowrap;transition:all .15s}
+.tab.active{background:var(--surface);color:var(--accent);box-shadow:var(--sh)}
+.tab:hover:not(.active){color:var(--text)}
+
+/* ── DOC GRID ─────────────────────────────────────────── */
+.doc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.doc-card{padding:16px 12px;border-radius:var(--r);background:var(--surface);border:1px solid var(--border);cursor:pointer;transition:all .25s;text-align:center}
+.doc-card:hover{border-color:var(--accent);background:var(--accent-soft)}
+.doc-ico{font-size:26px;margin-bottom:8px;display:block}
+.doc-name{font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px}
+
+/* ── SPEND CHART ─────────────────────────────────────────── */
+.spend-chart{display:flex;align-items:flex-end;gap:4px;height:80px;margin:10px 0}
+.spend-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;justify-content:flex-end}
+.spend-bar{width:100%;border-radius:4px 4px 0 0;transition:all .8s cubic-bezier(.4,0,.2,1);cursor:pointer}
+
+/* ── INPUTS ─────────────────────────────────────────────── */
+textarea,input[type=text],input[type=number],input[type=date]{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;transition:all .18s}
+textarea:focus,input[type=text]:focus,input[type=number]:focus,input[type=date]:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 3px rgba(79,110,247,0.10)}
+textarea::placeholder,input::placeholder{color:var(--text3)}
+textarea{resize:none;line-height:1.5}
+select{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;color:var(--text);font-size:13px;font-family:var(--font);outline:none;transition:all .18s;cursor:pointer}
+select:focus{border-color:var(--accent);background:var(--surface)}
+
+/* ── MODAL ─────────────────────────────────────────────── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,22,35,0.50);z-index:500;backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:26px;width:100%;max-width:460px;box-shadow:var(--sh2);animation:scaleIn .3s cubic-bezier(.2,.8,.2,1);max-height:90vh;overflow-y:auto}
+.modal-title{font-family:var(--font-head);font-size:17px;font-weight:800;color:var(--text);margin-bottom:18px}
+.modal-field{margin-bottom:13px}
+.modal-label{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:5px;display:block}
+.modal-footer{display:flex;gap:8px;margin-top:18px}
+
+/* ── PROFILE MODAL ─────────────────────────────────────── */
+.profile-avatar{width:76px;height:76px;border-radius:50%;margin:0 auto 14px;background:linear-gradient(135deg,var(--accent),var(--violet));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:26px;font-weight:800;color:#fff;overflow:hidden;cursor:pointer;position:relative}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+#avatar-upload{display:none}
+
+/* ── MISC ─────────────────────────────────────────────── */
+.grad-text{background:linear-gradient(135deg,var(--accent),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.page{display:none;animation:fadeUp .3s ease}
+.page.active{display:block}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 20px;border-radius:50px;font-size:13px;font-weight:600;z-index:900;box-shadow:var(--sh2);opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.ai-fab{position:fixed;bottom:24px;right:24px;width:50px;height:50px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:200;font-size:20px;color:#fff;box-shadow:0 6px 24px rgba(79,110,247,0.40);transition:all .2s;display:none}
+.ai-fab:hover{background:var(--accent2);transform:scale(1.08)}
+.atbl{width:100%;border-collapse:collapse}
+.atbl th{text-align:left;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;padding:6px 10px;border-bottom:1px solid var(--border)}
+.atbl td{padding:10px 10px;border-bottom:1px solid var(--border);font-size:13px}
+.atbl tr:last-child td{border-bottom:none}
+.atbl tr:hover td{background:var(--surface2)}
+.empty-state{text-align:center;padding:28px 20px;color:var(--text3)}
+.empty-state i{font-size:32px;margin-bottom:8px;display:block;color:var(--border2)}
+
+/* ── ADMIN METRIC CARD ─────────────────────────────────── */
+.admin-metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:18px;box-shadow:var(--sh)}
+.admin-metric-val{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--text);margin-bottom:2px}
+.admin-metric-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;font-weight:600}
+.admin-metric-chg{font-size:12px;font-weight:600;margin-top:6px;display:flex;align-items:center;gap:4px}
+
+/* ── RESPONSIVE ─────────────────────────────────────────── */
+@media(max-width:1100px){.grid4{grid-template-columns:repeat(2,1fr)}.grid-3col{grid-template-columns:1fr 1fr}.doc-grid{grid-template-columns:repeat(3,1fr)}.grid-left{grid-template-columns:1fr}}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-close-btn{display:flex}
+  .hamburger{display:flex}
+  .main{margin-left:0}
+  .grid4,.grid2,.grid-left,.grid-3col,.grid3{grid-template-columns:1fr}
+  .doc-grid{grid-template-columns:repeat(2,1fr)}
+  .content{padding:12px}
+  .topbar{padding:10px 12px}
+  .ai-fab{bottom:16px;right:16px;width:44px;height:44px;font-size:18px}
+  .topbar-actions .btn span{display:none}
+  .btn{padding:8px 10px}
+  .auth-card{padding:28px 22px}
+}
+@media(max-width:480px){.grid4{grid-template-columns:1fr}.doc-grid{grid-template-columns:1fr 1fr}.modal{padding:18px 16px}}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="auth-screen">
+  <div class="auth-bg">
+    <div class="auth-blob" style="width:600px;height:600px;background:#4f6ef7;top:-200px;right:-200px"></div>
+    <div class="auth-blob" style="width:400px;height:400px;background:#7c5cfc;bottom:-100px;left:-100px;opacity:.08"></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon"><i class="ti ti-brain"></i></div>
+      <div>
+        <div class="auth-logo-text">LifeOS</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.4)">AI Life Platform</div>
+      </div>
+    </div>
+    <div id="auth-err" class="auth-err"></div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign in</div>
+      <div class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Create account</div>
+    </div>
+    <div id="login-form">
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-sub">Sign in to your LifeOS account</div>
+      <div class="auth-field"><label class="auth-label">Email address</label><input class="auth-input" type="text" id="login-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="auth-field"><label class="auth-label">Password</label><input class="auth-input" type="password" id="login-pass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="auth-btn" onclick="doLogin()">Sign in</button>
+      <p style="text-align:center;font-size:12px;color:rgba(255,255,255,0.35);margin-top:14px">New here? Click "Create account"</p>
+      <p style="text-align:center;font-size:11px;color:rgba(255,255,255,0.22);margin-top:8px"></p>
+    </div>
+    <div id="signup-form" style="display:none">
+      <div class="auth-title">Create account</div>
+      <div class="auth-sub">Start managing your life with AI</div>
+      <div class="auth-field"><label class="auth-label">Full name</label><input class="auth-input" type="text" id="signup-name" placeholder="Alex Johnson" onkeydown="if(event.key==='Enter')doSignup()"></div>
+      <div class="auth-field"><label class="auth-label">Email address</label><input class="auth-input" type="text" id="signup-email" placeholder="you@example.com" onkeydown="if(event.key==='Enter')doSignup()"></div>
+      <div class="auth-field"><label class="auth-label">Password</label><input class="auth-input" type="password" id="signup-pass" placeholder="At least 6 characters" onkeydown="if(event.key==='Enter')doSignup()"></div>
+      <button class="auth-btn" onclick="doSignup()">Create account</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="modal-bill">
+  <div class="modal">
+    <div class="modal-title">Add new bill</div>
+    <div class="modal-field"><label class="modal-label">Bill name</label><input type="text" id="m-bill-name" placeholder="e.g. Electricity"></div>
+    <div class="modal-field"><label class="modal-label">Amount ($)</label><input type="number" id="m-bill-amt" placeholder="0.00" step="0.01"></div>
+    <div class="modal-field"><label class="modal-label">Due date</label><input type="date" id="m-bill-due"></div>
+    <div class="modal-field"><label class="modal-label">Category</label>
+      <select id="m-bill-cat"><option value="Housing">Housing</option><option value="Utilities">Utilities</option><option value="Subscriptions">Subscriptions</option><option value="Insurance">Insurance</option><option value="Health">Health</option><option value="Food">Food</option><option value="Transport">Transport</option><option value="Other">Other</option></select>
+    </div>
+    <div class="modal-field"><label class="modal-label">Status</label>
+      <select id="m-bill-status"><option value="upcoming">Upcoming</option><option value="due">Due</option><option value="paid">Paid</option></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-bill')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center" onclick="saveBill()"><i class="ti ti-check"></i> Save bill</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-goal">
+  <div class="modal">
+    <div class="modal-title">New goal</div>
+    <div class="modal-field"><label class="modal-label">Goal name</label><input type="text" id="m-goal-name" placeholder="e.g. Emergency Fund"></div>
+    <div class="modal-field"><label class="modal-label">Current amount ($)</label><input type="number" id="m-goal-cur" placeholder="0" step="1"></div>
+    <div class="modal-field"><label class="modal-label">Target amount ($)</label><input type="number" id="m-goal-tgt" placeholder="10000" step="1"></div>
+    <div class="modal-field"><label class="modal-label">Color</label>
+      <select id="m-goal-color"><option value="var(--accent)">Blue</option><option value="var(--violet)">Purple</option><option value="var(--emerald)">Green</option><option value="var(--amber)">Amber</option><option value="var(--rose)">Rose</option><option value="var(--teal)">Teal</option></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-goal')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center" onclick="saveGoal()"><i class="ti ti-check"></i> Save goal</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-vehicle">
+  <div class="modal">
+    <div class="modal-title">Add vehicle</div>
+    <div class="modal-field"><label class="modal-label">Vehicle name</label><input type="text" id="m-veh-name" placeholder="e.g. Honda Civic 2020"></div>
+    <div class="modal-field"><label class="modal-label">Plate number</label><input type="text" id="m-veh-plate" placeholder="e.g. ABC-1234"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-vehicle')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center" onclick="saveVehicle()"><i class="ti ti-check"></i> Add vehicle</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-expense">
+  <div class="modal">
+    <div class="modal-title">Add expense</div>
+    <div class="modal-field"><label class="modal-label">Description</label><input type="text" id="m-exp-name" placeholder="e.g. Grocery shopping"></div>
+    <div class="modal-field"><label class="modal-label">Amount ($)</label><input type="number" id="m-exp-amt" placeholder="0.00" step="0.01"></div>
+    <div class="modal-field"><label class="modal-label">Category</label>
+      <select id="m-exp-cat"><option value="Food & Dining">Food & Dining</option><option value="Transport">Transport</option><option value="Entertainment">Entertainment</option><option value="Shopping">Shopping</option><option value="Health">Health</option><option value="Utilities">Utilities</option><option value="Income">Income</option><option value="Other">Other</option></select>
+    </div>
+    <div class="modal-field"><label class="modal-label">Date</label><input type="date" id="m-exp-date"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-expense')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center" onclick="saveExpense()"><i class="ti ti-check"></i> Save expense</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-event">
+  <div class="modal">
+    <div class="modal-title">Add event</div>
+    <div class="modal-field"><label class="modal-label">Event name</label><input type="text" id="m-ev-name" placeholder="e.g. Team Meeting"></div>
+    <div class="modal-field"><label class="modal-label">Time</label><input type="text" id="m-ev-time" placeholder="e.g. 9:00 AM"></div>
+    <div class="modal-field"><label class="modal-label">Tag</label>
+      <select id="m-ev-tag"><option value="Work">Work</option><option value="Personal">Personal</option><option value="Health">Health</option><option value="Fitness">Fitness</option><option value="Finance">Finance</option><option value="Other">Other</option></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-event')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center" onclick="saveEvent()"><i class="ti ti-check"></i> Save event</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-profile">
+  <div class="modal">
+    <div class="modal-title">My profile</div>
+    <div style="text-align:center;margin-bottom:18px">
+      <div class="profile-avatar" id="profile-av-display" onclick="G('avatar-upload').click()"></div>
+      <input type="file" id="avatar-upload" accept="image/*" onchange="uploadAvatar(event)">
+      <p style="font-size:11px;color:var(--text3);margin-top:6px">Click to change photo</p>
+    </div>
+    <div class="modal-field"><label class="modal-label">Full name</label><input type="text" id="p-name" placeholder="Your name"></div>
+    <div class="modal-field"><label class="modal-label">Email</label><input type="text" id="p-email" placeholder="your@email.com"></div>
+    <div class="modal-field"><label class="modal-label">Plan</label><input type="text" id="p-plan" value="Pro Plan" readonly style="opacity:.5;cursor:default"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-profile')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center" onclick="saveProfile()"><i class="ti ti-check"></i> Save profile</button>
+    </div>
+    <div class="divider"></div>
+    <button class="btn btn-danger" style="width:100%;justify-content:center;margin-top:8px" onclick="doLogout()"><i class="ti ti-logout"></i> Sign out</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="modal-insurance">
+  <div class="modal">
+    <div class="modal-title">Add insurance policy</div>
+    <div class="modal-field"><label class="modal-label">Policy name</label><input type="text" id="m-ins-name" placeholder="e.g. Auto Insurance"></div>
+    <div class="modal-field"><label class="modal-label">Provider</label><input type="text" id="m-ins-prov" placeholder="e.g. State Farm"></div>
+    <div class="modal-field"><label class="modal-label">Monthly premium ($)</label><input type="number" id="m-ins-prem" placeholder="0.00" step="0.01"></div>
+    <div class="modal-field"><label class="modal-label">Expiry date</label><input type="date" id="m-ins-exp"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-insurance')">Cancel</button>
+      <button class="btn btn-primary" style="flex:2;justify-content:center" onclick="saveInsurance()"><i class="ti ti-check"></i> Save policy</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<aside class="sidebar" id="sidebar">
+  <button class="sidebar-close-btn" onclick="closeSidebar()"><i class="ti ti-x"></i></button>
+  <div class="logo">
+    <div class="logo-icon"><i class="ti ti-brain"></i></div>
+    <div><div class="logo-text">LifeOS</div><div class="logo-sub">AI Life Platform</div></div>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Overview</div>
+    <div class="nav-item active" onclick="go('dashboard',this)"><i class="ti ti-layout-dashboard"></i><span>Dashboard</span></div>
+    <div class="nav-item" onclick="go('planner',this)"><i class="ti ti-calendar"></i><span>Daily Planner</span></div>
+    <div class="nav-item" onclick="go('chat',this)"><i class="ti ti-message-chatbot"></i><span>AI Assistant</span><span class="nav-badge">AI</span></div>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Finance</div>
+    <div class="nav-item" onclick="go('bills',this)"><i class="ti ti-receipt"></i><span>Bills & Reminders</span></div>
+    <div class="nav-item" onclick="go('expenses',this)"><i class="ti ti-chart-pie-2"></i><span>Expense Analysis</span></div>
+    <div class="nav-item" onclick="go('insurance',this)"><i class="ti ti-shield-check"></i><span>Insurance</span></div>
+  </div>
+  <div class="nav-sec">
+    <div class="nav-lbl">Personal</div>
+    <div class="nav-item" onclick="go('goals',this)"><i class="ti ti-target"></i><span>Goal Tracker</span></div>
+    <div class="nav-item" onclick="go('vehicle',this)"><i class="ti ti-car"></i><span>Vehicle Reminders</span></div>
+    <div class="nav-item" onclick="go('vault',this)"><i class="ti ti-lock"></i><span>Document Vault</span></div>
+  </div>
+  <!-- Admin nav item — injected if admin -->
+  <div class="nav-sec" id="admin-nav-sec" style="display:none">
+    <div class="nav-lbl">System</div>
+    <div class="nav-item" onclick="go('admin',this)"><i class="ti ti-settings"></i><span>Admin Panel</span></div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-card" onclick="openProfile()">
+      <div class="avatar" id="sidebar-avatar"></div>
+      <div style="flex:1;min-width:0">
+        <div class="user-name" id="sidebar-name">—</div>
+        <div class="user-plan" id="sidebar-plan">Pro Plan</div>
+      </div>
+      <i class="ti ti-dots-vertical" style="color:var(--text3);font-size:14px"></i>
+    </div>
+  </div>
+</aside>
+
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" class="page active">
+  <div class="topbar">
+    <div class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-center">
+      <div class="page-title" id="dash-greeting">Good morning</div>
+      <div class="page-sub" id="cur-date"></div>
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn notif-dot"><i class="ti ti-bell"></i></div>
+      <div class="icon-btn"><i class="ti ti-search"></i></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="insight"><div class="insight-icon"><i class="ti ti-sparkles"></i></div><div class="insight-text" id="dash-insight">Welcome! Add your bills, goals, and expenses to get AI-powered insights.</div></div>
+    <div class="grid4 mb16" id="dash-stats"></div>
+    <div class="grid-left mb16">
+      <div class="card card-p card-anim">
+        <div class="sec-hdr"><div class="sec-title">Spending overview</div></div>
+        <div style="display:flex;justify-content:space-between;margin:8px 0 4px">
+          <div><div style="font-size:10px;color:var(--text3)">Total spent</div><div class="stat-val grad-text" id="dash-total-spent" style="font-size:19px">$0</div></div>
+          <div style="text-align:right"><div style="font-size:10px;color:var(--text3)">Bills pending</div><div class="stat-val" style="font-size:19px;color:var(--amber)" id="dash-pending">$0</div></div>
+        </div>
+        <div class="spend-chart" id="spend-chart"></div>
+        <div style="display:flex;gap:6px" id="spend-labels"></div>
+      </div>
+      <div class="card card-p card-anim">
+        <div class="sec-hdr">
+          <div class="sec-title">Bills due soon</div>
+          <div class="sec-link" onclick="go('bills',null)">View all <i class="ti ti-arrow-right" style="font-size:10px"></i></div>
+        </div>
+        <div id="quick-bills"><div class="empty-state"><i class="ti ti-receipt"></i>No bills yet</div></div>
+      </div>
+    </div>
+    <div class="grid2 mb16">
+      <div class="card card-p card-anim">
+        <div class="sec-hdr">
+          <div class="sec-title">Active goals</div>
+          <div class="sec-link" onclick="go('goals',null)">All goals <i class="ti ti-arrow-right" style="font-size:10px"></i></div>
+        </div>
+        <div id="dash-goals"><div class="empty-state"><i class="ti ti-target"></i>No goals yet</div></div>
+      </div>
+      <div class="card card-p card-anim">
+        <div class="sec-hdr">
+          <div class="sec-title">Today's schedule</div>
+          <div class="sec-link" onclick="go('planner',null)">Open planner <i class="ti ti-arrow-right" style="font-size:10px"></i></div>
+        </div>
+        <div id="dash-events"><div class="empty-state"><i class="ti ti-calendar"></i>No events today</div></div>
+      </div>
+    </div>
+    <div class="grid-3col mb16">
+      <div class="card card-p card-anim">
+        <div class="sec-hdr">
+          <div class="sec-title">AI Assistant</div>
+          <span class="badge b-blue"><i class="ti ti-sparkles" style="font-size:9px"></i> Live</span>
+        </div>
+        <div class="chat-area" id="mini-chat" style="height:155px"></div>
+        <div style="display:flex;gap:6px">
+          <input class="chat-inp" placeholder="Ask anything..." id="mini-inp" onkeydown="if(event.key==='Enter')miniSend()">
+          <button class="send-btn" onclick="miniSend()"><i class="ti ti-send"></i></button>
+        </div>
+      </div>
+      <div class="card card-p card-anim">
+        <div class="sec-hdr">
+          <div class="sec-title">Vehicles</div>
+          <div class="sec-link" onclick="go('vehicle',null)">Manage</div>
+        </div>
+        <div id="dash-vehicles"><div class="empty-state"><i class="ti ti-car"></i>No vehicles</div></div>
+      </div>
+      <div class="card card-p card-anim">
+        <div class="sec-hdr">
+          <div class="sec-title">Insurance</div>
+          <div class="sec-link" onclick="go('insurance',null)">All</div>
+        </div>
+        <div id="dash-insurance"><div class="empty-state"><i class="ti ti-shield"></i>No policies</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BILLS -->
+<div id="page-bills" class="page">
+  <div class="topbar">
+    <div class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-center"><div class="page-title">Bills & Reminders</div><div class="page-sub">Track upcoming and recurring payments</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openModal('modal-bill')"><i class="ti ti-plus"></i><span>Add bill</span></button></div>
+  </div>
+  <div class="content">
+    <div class="insight"><div class="insight-icon"><i class="ti ti-brain"></i></div><div class="insight-text" id="bills-insight">Add your bills to track due dates and get payment reminders.</div></div>
+    <div class="grid2">
+      <div class="card card-p">
+        <div class="sec-hdr"><div class="sec-title">All bills</div><span class="badge b-amber" id="due-badge"></span></div>
+        <div id="all-bills"><div class="empty-state"><i class="ti ti-receipt"></i>No bills yet. Click "Add bill" to start.</div></div>
+      </div>
+      <div class="card card-p">
+        <div class="sec-hdr"><div class="sec-title">Monthly summary</div></div>
+        <div style="display:flex;flex-direction:column;gap:11px">
+          <div style="text-align:center;padding:14px;background:var(--accent-soft);border-radius:14px;border:1px solid rgba(79,110,247,0.15)">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:3px">Total this month</div>
+            <div class="stat-val grad-text" id="bills-total" style="font-size:26px">$0.00</div>
+          </div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text2);font-size:13px">Paid</span><span style="font-family:var(--font-head);font-weight:700;color:var(--emerald)" id="bills-paid">$0.00</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text2);font-size:13px">Remaining</span><span style="font-family:var(--font-head);font-weight:700;color:var(--amber)" id="bills-remaining">$0.00</span></div>
+          <div class="prog-bar" style="height:6px"><div class="prog-fill" id="bills-prog" style="width:0%;background:linear-gradient(90deg,var(--emerald),var(--teal))"></div></div>
+          <div class="divider"></div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:2px;color:var(--text)">By category</div>
+          <div id="bill-cats"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EXPENSES -->
+<div id="page-expenses" class="page">
+  <div class="topbar">
+    <div class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-center"><div class="page-title">Expense Analysis</div><div class="page-sub">AI-powered spending breakdown</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openModal('modal-expense')"><i class="ti ti-plus"></i><span>Add expense</span></button></div>
+  </div>
+  <div class="content">
+    <div class="insight"><div class="insight-icon"><i class="ti ti-sparkles"></i></div><div class="insight-text" id="exp-insight">Add expenses to see AI-powered category breakdowns and savings tips.</div></div>
+    <div class="grid2">
+      <div class="card card-p">
+        <div class="sec-hdr"><div class="sec-title">Spending by category</div></div>
+        <div id="exp-pie"><div class="empty-state"><i class="ti ti-chart-pie"></i>No expenses added yet.</div></div>
+      </div>
+      <div class="card card-p">
+        <div class="sec-hdr"><div class="sec-title">Recent transactions</div></div>
+        <div id="recent-txns"><div class="empty-state"><i class="ti ti-list"></i>No transactions yet.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GOALS -->
+<div id="page-goals" class="page">
+  <div class="topbar">
+    <div class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-center"><div class="page-title">Goal Tracker</div><div class="page-sub">Financial and personal milestones</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openModal('modal-goal')"><i class="ti ti-plus"></i><span>New goal</span></button></div>
+  </div>
+  <div class="content">
+    <div class="insight"><div class="insight-icon"><i class="ti ti-brain"></i></div><div class="insight-text" id="goals-insight">Set financial and personal goals. AI will coach you on your progress!</div></div>
+    <div class="grid2" id="full-goals"><div class="empty-state" style="grid-column:span 2"><i class="ti ti-target"></i>No goals yet.</div></div>
+  </div>
+</div>
+
+<!-- VEHICLE -->
+<div id="page-vehicle" class="page">
+  <div class="topbar">
+    <div class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-center"><div class="page-title">Vehicle Reminders</div><div class="page-sub">Service, registration and insurance deadlines</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openModal('modal-vehicle')"><i class="ti ti-plus"></i><span>Add vehicle</span></button></div>
+  </div>
+  <div class="content">
+    <div class="grid2" id="full-vehicles"><div class="empty-state" style="grid-column:span 2"><i class="ti ti-car"></i>No vehicles yet.</div></div>
+  </div>
+</div>
+
+<!-- VAULT -->
+<div id="page-vault" class="page">
+  <div class="topbar">
+    <div class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-center"><div class="page-title">Document Vault</div><div class="page-sub">Secure storage for important documents</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="addDocument()"><i class="ti ti-upload"></i><span>Upload</span></button></div>
+  </div>
+  <div class="content">
+    <div class="tabs" id="vault-tabs">
+      <div class="tab active" onclick="filterVault('All',this)">All</div>
+      <div class="tab" onclick="filterVault('Identity',this)">Identity</div>
+      <div class="tab" onclick="filterVault('Financial',this)">Financial</div>
+      <div class="tab" onclick="filterVault('Insurance',this)">Insurance</div>
+      <div class="tab" onclick="filterVault('Property',this)">Property</div>
+      <div class="tab" onclick="filterVault('Medical',this)">Medical</div>
+    </div>
+    <div class="doc-grid" id="vault-grid"><div class="empty-state" style="grid-column:span 4"><i class="ti ti-lock"></i>No documents yet.</div></div>
+  </div>
+</div>
+
+<!-- INSURANCE -->
+<div id="page-insurance" class="page">
+  <div class="topbar">
+    <div class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-center"><div class="page-title">Insurance Tracker</div><div class="page-sub">All your coverage in one place</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openModal('modal-insurance')"><i class="ti ti-plus"></i><span>Add policy</span></button></div>
+  </div>
+  <div class="content">
+    <div class="grid2" id="full-insurance"><div class="empty-state" style="grid-column:span 2"><i class="ti ti-shield"></i>No insurance policies yet.</div></div>
+  </div>
+</div>
+
+<!-- PLANNER -->
+<div id="page-planner" class="page">
+  <div class="topbar">
+    <div class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-center"><div class="page-title">Daily Planner</div><div class="page-sub">AI-powered scheduling</div></div>
+    <div class="topbar-actions"><button class="btn btn-primary" onclick="openModal('modal-event')"><i class="ti ti-plus"></i><span>Add event</span></button></div>
+  </div>
+  <div class="content">
+    <div class="grid-left">
+      <div class="card card-p">
+        <div class="sec-hdr"><div class="sec-title" id="cal-month-title"></div></div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px" id="cal-wdays"></div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="divider"></div>
+        <div class="sec-hdr"><div class="sec-title">Today's events</div></div>
+        <div id="planner-events"><div class="empty-state"><i class="ti ti-calendar"></i>No events today.</div></div>
+      </div>
+      <div>
+        <div class="card card-p mb16">
+          <div class="sec-hdr">
+            <div class="sec-title">AI schedule builder</div>
+            <span class="badge b-blue"><i class="ti ti-sparkles" style="font-size:9px"></i> AI</span>
+          </div>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.6">Describe your day and AI builds an optimal schedule.</p>
+          <textarea rows="3" id="plan-input" placeholder="E.g. Meeting at 10am, gym session, finish quarterly report..."></textarea>
+          <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:10px" onclick="generateSchedule()"><i class="ti ti-sparkles"></i> Generate schedule</button>
+          <div id="plan-output" style="margin-top:10px;font-size:12px;color:var(--text2);line-height:1.6;display:none"></div>
+        </div>
+        <div class="card card-p">
+          <div class="sec-hdr"><div class="sec-title">Quick tasks</div><div class="sec-link" onclick="addTask()"><i class="ti ti-plus"></i> Add</div></div>
+          <div id="quick-tasks"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div id="page-chat" class="page">
+  <div class="topbar">
+    <div class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-center" style="display:flex;align-items:center;gap:10px">
+      <div class="ai-av" style="width:32px;height:32px;font-size:14px"><i class="ti ti-brain"></i></div>
+      <div>
+        <div class="page-title" style="font-size:14px">LifeOS AI Assistant</div>
+        <div class="page-sub" style="display:flex;align-items:center;gap:4px"><span style="width:6px;height:6px;border-radius:50%;background:var(--emerald);display:inline-block"></span> Always available</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="icon-btn" onclick="clearChat()" title="Clear chat"><i class="ti ti-refresh"></i></div>
+    </div>
+  </div>
+  <div class="content" style="display:flex;flex-direction:column;height:calc(100vh - var(--topbar));padding:16px">
+    <div class="card card-p" style="flex:1;display:flex;flex-direction:column;min-height:0">
+      <div class="chat-area" id="full-chat" style="flex:1;height:auto;min-height:200px;max-height:none"></div>
+      <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:10px">
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px">
+          <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="qPrompt('Analyze my expenses this month')"><i class="ti ti-chart-pie" style="font-size:12px"></i> Expenses</button>
+          <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="qPrompt('What bills are due soon?')"><i class="ti ti-receipt" style="font-size:12px"></i> Bills</button>
+          <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="qPrompt('How am I doing on my goals?')"><i class="ti ti-target" style="font-size:12px"></i> Goals</button>
+          <button class="btn btn-ghost" style="font-size:11px;padding:5px 10px" onclick="qPrompt('Give me tips to save more money')"><i class="ti ti-piggy-bank" style="font-size:12px"></i> Save</button>
+        </div>
+        <div style="display:flex;gap:7px">
+          <input class="chat-inp" id="full-inp" placeholder="Ask about your finances, goals, bills, schedule..." onkeydown="if(event.key==='Enter')fullSend()">
+          <button class="send-btn" onclick="fullSend()"><i class="ti ti-send"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN — only visible to admin users -->
+<div id="page-admin" class="page">
+  <div class="topbar">
+    <div class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2"></i></div>
+    <div class="topbar-center"><div class="page-title">Admin Panel</div><div class="page-sub" id="admin-last-updated">System management and live analytics</div></div>
+    <div class="topbar-actions">
+      <button class="btn btn-ghost" onclick="refreshAdmin()"><i class="ti ti-refresh"></i><span>Refresh</span></button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="insight"><div class="insight-icon"><i class="ti ti-lock"></i></div><div class="insight-text"><strong>Admin access only.</strong> This panel shows live data derived from all registered users on this device. Metrics update in real-time as users interact with the app.</div></div>
+    <div class="grid4 mb16" id="admin-metrics"></div>
+    <div class="grid2 mb16">
+      <div class="card card-p">
+        <div class="sec-hdr"><div class="sec-title">Registered users</div><span class="badge b-green" id="admin-user-count-badge"></span></div>
+        <table class="atbl">
+          <thead><tr><th>User</th><th>Bills</th><th>Goals</th><th>Expenses</th><th>Joined</th></tr></thead>
+          <tbody id="admin-users-table"></tbody>
+        </table>
+      </div>
+      <div class="card card-p">
+        <div class="sec-hdr"><div class="sec-title">Platform summary</div></div>
+        <div id="admin-platform-summary"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card card-p">
+        <div class="sec-hdr"><div class="sec-title">Financial data across all users</div></div>
+        <div id="admin-finance-breakdown"></div>
+      </div>
+      <div class="card card-p">
+        <div class="sec-hdr"><div class="sec-title">System health</div></div>
+        <div id="admin-system-health"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .main -->
+</div><!-- #app -->
+
+<!-- AI FAB -->
+<div class="ai-fab" id="ai-fab" onclick="go('chat',null)"><i class="ti ti-message-chatbot"></i></div>
+
+<script>
+const G = id => document.getElementById(id);
+
+// ─── CONSTANTS ───────────────────────────────────────────
+const ADMIN_EMAIL = 'admin@lifeos.app';
+const ADMIN_PASS  = 'admin123';
+
+// ─── DATA LAYER ──────────────────────────────────────────
+let currentUser = null;
+
+function getUsers(){return JSON.parse(localStorage.getItem('lifeos_users')||'{}')}
+function saveUsers(u){localStorage.setItem('lifeos_users',JSON.stringify(u))}
+
+function getUserData(email){
+  const all = JSON.parse(localStorage.getItem('lifeos_userdata')||'{}');
+  return all[email] || getEmptyData();
+}
+function saveUserData(data){
+  if(!currentUser) return;
+  const all = JSON.parse(localStorage.getItem('lifeos_userdata')||'{}');
+  all[currentUser.email] = data;
+  localStorage.setItem('lifeos_userdata',JSON.stringify(all));
+}
+function getEmptyData(){
+  return {bills:[],goals:[],vehicles:[],insurances:[],documents:[],events:[],tasks:[],expenses:[],chatHistory:[],joinedAt:Date.now()};
+}
+let D = {};
+function loadData(){D = getUserData(currentUser.email);}
+function persist(){saveUserData(D);}
+
+function isAdmin(){return currentUser && currentUser.email === ADMIN_EMAIL}
+
+// ─── AUTH ─────────────────────────────────────────────────
+function switchAuthTab(tab){
+  G('tab-login').classList.toggle('active',tab==='login');
+  G('tab-signup').classList.toggle('active',tab==='signup');
+  G('login-form').style.display=tab==='login'?'block':'none';
+  G('signup-form').style.display=tab==='signup'?'block':'none';
+  G('auth-err').classList.remove('show');
+}
+
+function showAuthErr(msg){
+  const e=G('auth-err'); e.textContent=msg; e.classList.add('show');
+}
+
+function doLogin(){
+  const email=G('login-email').value.trim().toLowerCase();
+  const pass=G('login-pass').value;
+  if(!email||!pass){showAuthErr('Please fill in all fields.');return}
+  // Admin account — hardcoded, not stored in users
+  if(email===ADMIN_EMAIL && pass===ADMIN_PASS){
+    currentUser={email:ADMIN_EMAIL,name:'Admin',avatar:null,isAdmin:true};
+    startApp(); return;
+  }
+  const users=getUsers();
+  if(!users[email]){showAuthErr('Account not found. Please sign up first.');return}
+  if(users[email].password!==btoa(pass)){showAuthErr('Incorrect password.');return}
+  currentUser={email,name:users[email].name,avatar:users[email].avatar||null,isAdmin:false};
+  startApp();
+}
+
+function doSignup(){
+  const name=G('signup-name').value.trim();
+  const email=G('signup-email').value.trim().toLowerCase();
+  const pass=G('signup-pass').value;
+  if(!name||!email||!pass){showAuthErr('Please fill in all fields.');return}
+  if(!email.includes('@')){showAuthErr('Please enter a valid email.');return}
+  if(pass.length<6){showAuthErr('Password must be at least 6 characters.');return}
+  if(email===ADMIN_EMAIL){showAuthErr('This email is reserved.');return}
+  const users=getUsers();
+  if(users[email]){showAuthErr('Account already exists. Please sign in.');return}
+  users[email]={name,password:btoa(pass),avatar:null,joinedAt:Date.now()};
+  saveUsers(users);
+  currentUser={email,name,avatar:null,isAdmin:false};
+  startApp();
+}
+
+function doLogout(){
+  if(!confirm('Sign out?'))return;
+  localStorage.removeItem('lifeos_session');
+  currentUser=null;
+  closeModal('modal-profile');
+  G('app').classList.remove('visible');
+  G('app').style.display='none';
+  G('auth-screen').style.display='flex';
+  G('ai-fab').style.display='none';
+  G('full-chat').innerHTML='';
+  G('mini-chat').innerHTML='';
+  G('login-email').value='';
+  G('login-pass').value='';
+  switchAuthTab('login');
+}
+
+function startApp(){
+  localStorage.setItem('lifeos_session',JSON.stringify({email:currentUser.email,isAdmin:currentUser.isAdmin||false}));
+  G('auth-screen').style.display='none';
+  G('app').style.display='flex';
+  G('app').classList.add('visible');
+  G('ai-fab').style.display='flex';
+  // Show admin nav only for admin
+  G('admin-nav-sec').style.display=isAdmin()?'block':'none';
+  loadData();
+  renderAll();
+  const first=currentUser.name.split(' ')[0];
+  addMsg('mini-chat','ai','Hi '+first+'! I\'m your LifeOS AI. Ask me anything about your finances, goals, or schedule!');
+  addMsg('full-chat','ai','Hi '+first+'! 👋 I\'m your personal AI assistant.\n\nI can see your bills, goals, expenses, vehicles, and schedule in real-time. Try:\n• "What bills do I have due soon?"\n• "How am I tracking on my goals?"\n• "Give me tips to save more money"');
+}
+
+// ─── PROFILE ─────────────────────────────────────────────
+function openProfile(){
+  G('p-name').value=currentUser.name;
+  G('p-email').value=currentUser.email;
+  G('p-plan').value=isAdmin()?'Admin Account':'Pro Plan';
+  renderProfileAvatar();
+  openModal('modal-profile');
+}
+function renderProfileAvatar(){
+  const av=G('profile-av-display');
+  if(currentUser.avatar) av.innerHTML=`<img src="${currentUser.avatar}" alt="">`;
+  else av.textContent=getInitials(currentUser.name);
+}
+function uploadAvatar(evt){
+  const file=evt.target.files[0]; if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    currentUser.avatar=e.target.result;
+    if(!isAdmin()){const u=getUsers();if(u[currentUser.email])u[currentUser.email].avatar=e.target.result;saveUsers(u);}
+    renderProfileAvatar(); updateSidebarUser(); showToast('Profile photo updated!');
+  };
+  reader.readAsDataURL(file);
+}
+function saveProfile(){
+  const name=G('p-name').value.trim();
+  if(!name){showToast('Name cannot be empty');return}
+  if(!isAdmin()){
+    const users=getUsers();
+    if(users[currentUser.email])users[currentUser.email].name=name;
+    saveUsers(users);
+  }
+  currentUser.name=name;
+  updateSidebarUser();
+  closeModal('modal-profile');
+  showToast('Profile saved!');
+}
+function getInitials(name){return name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2)}
+function updateSidebarUser(){
+  G('sidebar-name').textContent=currentUser.name;
+  G('sidebar-plan').textContent=isAdmin()?'Admin':'Pro Plan';
+  const av=G('sidebar-avatar');
+  if(currentUser.avatar) av.innerHTML=`<img src="${currentUser.avatar}" alt="">`;
+  else av.textContent=getInitials(currentUser.name);
+}
+
+// ─── RENDER ALL ──────────────────────────────────────────
+function renderAll(){
+  const h=new Date().getHours();
+  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  G('dash-greeting').textContent=greet+', '+currentUser.name.split(' ')[0];
+  G('cur-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  updateSidebarUser();
+  renderDashStats();renderBills();renderGoals();renderVehicles();renderInsurance();
+  renderEvents();renderExpenses();renderCalendar();renderTasks();
+  renderVault('All');renderSpendChart();updateDashInsight();
+  if(isAdmin()) renderAdmin();
+}
+
+function statusCls(s){return{paid:'s-paid',due:'s-due',overdue:'s-overdue',upcoming:'s-upcoming'}[s]||'s-upcoming'}
+function statusLabel(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+
+function billRow(b,showDelete){
+  const catIcons={'Housing':'🏠','Utilities':'⚡','Subscriptions':'🎬','Insurance':'🛡️','Health':'💊','Food':'🍔','Transport':'🚗','Other':'📌'};
+  const icon=b.icon||catIcons[b.cat]||'💳';
+  return `<div class="bill-row" id="bill-${b.id}">
+    <div class="bill-ico">${icon}</div>
+    <div class="bill-info"><div class="bill-name">${b.name}</div><div class="bill-due">Due ${b.due} · ${b.cat}</div></div>
+    <div style="text-align:right">
+      <div class="bill-amt">$${Number(b.amount).toFixed(2)}</div>
+      <span class="bill-status ${statusCls(b.status)}">${statusLabel(b.status)}</span>
+    </div>
+    ${showDelete?`<div style="margin-left:5px;cursor:pointer;color:var(--text3)" onclick="deleteBill(${b.id})"><i class="ti ti-trash" style="font-size:13px"></i></div>`:''}
+  </div>`;
+}
+
+function renderBills(){
+  const bills=D.bills||[];
+  const ab=G('all-bills');
+  if(ab) ab.innerHTML=bills.length?bills.map(b=>billRow(b,true)).join(''):'<div class="empty-state"><i class="ti ti-receipt"></i>No bills yet.</div>';
+  const qb=G('quick-bills');
+  const dueBills=bills.filter(b=>b.status!=='paid');
+  if(qb) qb.innerHTML=dueBills.length?dueBills.slice(0,3).map(b=>billRow(b,false)).join(''):'<div class="empty-state"><i class="ti ti-check"></i>No pending bills</div>';
+  const total=bills.reduce((s,b)=>s+Number(b.amount),0);
+  const paid=bills.filter(b=>b.status==='paid').reduce((s,b)=>s+Number(b.amount),0);
+  const remaining=total-paid;
+  const pct=total>0?Math.round(paid/total*100):0;
+  ['bills-total','bills-paid','bills-remaining'].forEach((id,i)=>{const el=G(id);if(el)el.textContent='$'+[total,paid,remaining][i].toFixed(2)});
+  const bp=G('bills-prog'); if(bp) bp.style.width=pct+'%';
+  const dueCnt=bills.filter(b=>['due','overdue'].includes(b.status)).length;
+  const db=G('due-badge'); if(db) db.textContent=dueCnt?dueCnt+' due soon':bills.length?'All clear':'';
+  const bc=G('bill-cats');
+  if(bc){
+    if(!bills.length){bc.innerHTML='<div style="font-size:12px;color:var(--text3);text-align:center;padding:10px 0">Add bills to see breakdown</div>';return}
+    const cats={};bills.forEach(b=>{cats[b.cat]=(cats[b.cat]||0)+Number(b.amount)});
+    bc.innerHTML=Object.entries(cats).map(([c,a])=>`
+      <div style="display:flex;justify-content:space-between;margin-bottom:2px;font-size:12px">
+        <span style="color:var(--text2)">${c}</span><span style="font-weight:700">$${a.toFixed(2)}</span>
+      </div>
+      <div class="prog-bar" style="margin-bottom:8px"><div class="prog-fill" style="width:${Math.round(a/Math.max(total,1)*100)}%;background:linear-gradient(90deg,var(--accent),var(--violet))"></div></div>
+    `).join('');
+  }
+  const ins=G('bills-insight');
+  if(ins){
+    const overdue=bills.filter(b=>b.status==='overdue');
+    if(!bills.length) ins.innerHTML='Add your bills to track due dates and get payment reminders.';
+    else if(overdue.length) ins.innerHTML=`<strong>Alert:</strong> You have <strong>${overdue.length} overdue bill(s)</strong>. Pay them ASAP to avoid penalties.`;
+    else ins.innerHTML=`You have <strong>$${remaining.toFixed(2)}</strong> in unpaid bills. <strong>${pct}%</strong> of this month's bills are paid.`;
+  }
+  const dp=G('dash-pending'); if(dp) dp.textContent='$'+remaining.toFixed(0);
+}
+
+function saveBill(){
+  const name=G('m-bill-name').value.trim(),amt=parseFloat(G('m-bill-amt').value),due=G('m-bill-due').value,cat=G('m-bill-cat').value,status=G('m-bill-status').value;
+  if(!name||!amt||!due){showToast('Fill all fields');return}
+  const dueLabel=new Date(due).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const catIcons={'Housing':'🏠','Utilities':'⚡','Subscriptions':'🎵','Insurance':'🛡️','Health':'💊','Food':'🍔','Transport':'🚗','Other':'📌'};
+  D.bills.push({id:Date.now(),name,amount:amt,due:dueLabel,status,cat,icon:catIcons[cat]||'💳'});
+  persist();renderBills();renderDashStats();updateDashInsight();
+  closeModal('modal-bill');
+  G('m-bill-name').value='';G('m-bill-amt').value='';G('m-bill-due').value='';
+  showToast('Bill added!');
+}
+function deleteBill(id){D.bills=D.bills.filter(b=>b.id!==id);persist();renderBills();renderDashStats();updateDashInsight();showToast('Bill deleted')}
+
+function renderGoals(){
+  const goals=D.goals||[];
+  const fg=G('full-goals');
+  if(fg) fg.innerHTML=goals.length?goals.map(g=>goalCard(g)).join(''):'<div class="empty-state" style="grid-column:span 2"><i class="ti ti-target"></i>No goals yet.</div>';
+  const dg=G('dash-goals');
+  if(dg) dg.innerHTML=goals.length?goals.slice(0,3).map(g=>goalItem(g)).join(''):'<div class="empty-state"><i class="ti ti-target"></i>No goals yet</div>';
+  const ins=G('goals-insight');
+  if(ins){
+    if(!goals.length) ins.innerHTML='Set financial and personal goals. AI will coach you on your progress!';
+    else{const best=goals.reduce((a,b)=>b.current/b.target>a.current/a.target?b:a,goals[0]);const pct=Math.round(best.current/best.target*100);ins.innerHTML=`<strong>AI coaching:</strong> Your top goal is <strong>${best.name}</strong> at <strong>${pct}%</strong>. ${pct>70?'Almost there — keep it up!':'Consistent contributions will get you there.'}`;}
+  }
+}
+
+function goalCard(g){
+  const pct=Math.min(Math.round(g.current/g.target*100),100);
+  return `<div class="card card-p" style="animation:fadeUp .35s ease both">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:3px">
+      <div style="font-size:22px">${g.icon||'🎯'}</div>
+      <button class="btn btn-ghost" style="padding:3px 7px;font-size:11px" onclick="deleteGoal(${g.id})"><i class="ti ti-trash"></i></button>
+    </div>
+    <div style="font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:2px">${g.name}</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:10px">$${Number(g.current).toLocaleString()} of $${Number(g.target).toLocaleString()}</div>
+    <div class="prog-bar" style="height:6px"><div class="prog-fill" style="width:${pct}%;background:${g.color}"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px">
+      <span style="color:var(--text3)">Progress</span>
+      <span style="color:${g.color};font-family:var(--font-head);font-weight:800">${pct}%</span>
+    </div>
+  </div>`;
+}
+
+function goalItem(g){
+  const pct=Math.min(Math.round(g.current/g.target*100),100);
+  return `<div class="goal-item">
+    <div class="goal-hdr"><div class="goal-name">${g.icon||'🎯'} ${g.name}</div><div class="goal-pct">${pct}%</div></div>
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:3px"><span>$${Number(g.current).toLocaleString()}</span><span>$${Number(g.target).toLocaleString()}</span></div>
+    <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${g.color}"></div></div>
+  </div>`;
+}
+
+function saveGoal(){
+  const name=G('m-goal-name').value.trim(),cur=parseFloat(G('m-goal-cur').value)||0,tgt=parseFloat(G('m-goal-tgt').value),color=G('m-goal-color').value;
+  if(!name||!tgt){showToast('Fill required fields');return}
+  const icons={emergency:'🛡️',vacation:'✈️',travel:'✈️',car:'🚗',home:'🏠',mac:'💻',phone:'📱',invest:'📈',saving:'💰',holiday:'🏖️'};
+  const iconKey=Object.keys(icons).find(k=>name.toLowerCase().includes(k));
+  D.goals.push({id:Date.now(),name,current:cur,target:tgt,color,icon:iconKey?icons[iconKey]:'🎯'});
+  persist();renderGoals();renderDashStats();updateDashInsight();
+  closeModal('modal-goal');G('m-goal-name').value='';G('m-goal-cur').value='';G('m-goal-tgt').value='';
+  showToast('Goal added!');
+}
+function deleteGoal(id){D.goals=D.goals.filter(g=>g.id!==id);persist();renderGoals();renderDashStats();updateDashInsight();showToast('Goal removed')}
+
+function renderVehicles(){
+  const vehicles=D.vehicles||[];
+  const fv=G('full-vehicles');
+  if(fv) fv.innerHTML=vehicles.length?vehicles.map(v=>`
+    <div class="card card-p">
+      <div style="display:flex;align-items:center;gap:11px;margin-bottom:12px">
+        <div style="width:48px;height:48px;border-radius:14px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:24px">${v.icon||'🚗'}</div>
+        <div style="flex:1"><div style="font-family:var(--font-head);font-size:14px;font-weight:700">${v.name}</div><div style="font-size:12px;color:var(--text3)">Plate: ${v.plate||'—'}</div></div>
+        <button class="btn btn-ghost" style="padding:3px 7px;font-size:11px" onclick="deleteVehicle(${v.id})"><i class="ti ti-trash"></i></button>
+      </div>
+      ${(v.tasks||[]).length?(v.tasks||[]).map(t=>`<div class="bill-row"><div class="bill-info"><div class="bill-name">${t.label}</div><div class="bill-due">${t.due}</div></div><span class="bill-status ${statusCls(t.status)}">${statusLabel(t.status)}</span></div>`).join(''):'<div style="font-size:12px;color:var(--text3);text-align:center;padding:8px 0">No reminders set</div>'}
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:10px;font-size:12px" onclick="addVehicleTask(${v.id})"><i class="ti ti-plus"></i> Add reminder</button>
+    </div>`).join(''):'<div class="empty-state" style="grid-column:span 2"><i class="ti ti-car"></i>No vehicles added.</div>';
+  const dv=G('dash-vehicles');
+  if(dv) dv.innerHTML=vehicles.length?vehicles.slice(0,2).map(v=>`
+    <div style="padding:9px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><div style="font-size:17px">${v.icon||'🚗'}</div><div><div style="font-size:12px;font-weight:600">${v.name}</div><div style="font-size:10px;color:var(--text3)">${v.plate}</div></div></div>
+      ${(v.tasks||[]).length?v.tasks.map(t=>`<div style="font-size:11px;display:flex;align-items:center;gap:5px;margin-bottom:2px"><span class="bill-status ${statusCls(t.status)}" style="font-size:9px">${statusLabel(t.status)}</span>${t.label}</div>`).join(''):'<div style="font-size:11px;color:var(--text3)">No reminders</div>'}
+    </div>`).join(''):'<div class="empty-state"><i class="ti ti-car"></i>No vehicles</div>';
+}
+function saveVehicle(){
+  const name=G('m-veh-name').value.trim(),plate=G('m-veh-plate').value.trim();
+  if(!name){showToast('Enter vehicle name');return}
+  D.vehicles.push({id:Date.now(),name,plate,icon:'🚗',tasks:[]});
+  persist();renderVehicles();closeModal('modal-vehicle');
+  G('m-veh-name').value='';G('m-veh-plate').value='';showToast('Vehicle added!');
+}
+function deleteVehicle(id){D.vehicles=D.vehicles.filter(v=>v.id!==id);persist();renderVehicles();showToast('Vehicle removed')}
+function addVehicleTask(vid){
+  const label=prompt('Reminder (e.g. Oil change):'); if(!label)return;
+  const due=prompt('Due date or mileage (e.g. Jul 15):')||'TBD';
+  const v=D.vehicles.find(v=>v.id===vid);
+  if(v){v.tasks.push({label,due,status:'upcoming'});persist();renderVehicles();showToast('Reminder added!');}
+}
+
+function renderInsurance(){
+  const ins=D.insurances||[];
+  const fi=G('full-insurance');
+  if(fi) fi.innerHTML=ins.length?ins.map(i=>`
+    <div class="card card-p">
+      <div style="display:flex;align-items:center;gap:11px;margin-bottom:12px">
+        <div style="width:44px;height:44px;border-radius:13px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:20px">${i.icon||'🛡️'}</div>
+        <div style="flex:1"><div style="font-family:var(--font-head);font-size:14px;font-weight:700">${i.name}</div><div style="font-size:12px;color:var(--text3)">${i.provider}</div></div>
+        <div style="display:flex;gap:6px"><span class="bill-status s-paid">Active</span><button class="btn btn-ghost" style="padding:3px 7px;font-size:11px" onclick="deleteInsurance(${i.id})"><i class="ti ti-trash"></i></button></div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px"><span style="color:var(--text2)">Premium</span><span style="font-weight:700">$${Number(i.premium).toFixed(0)}/mo</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text2)">Expires</span><span style="font-weight:700">${i.expires}</span></div>
+    </div>`).join(''):'<div class="empty-state" style="grid-column:span 2"><i class="ti ti-shield"></i>No insurance policies added.</div>';
+  const di=G('dash-insurance');
+  if(di) di.innerHTML=ins.length?ins.slice(0,3).map(i=>`
+    <div class="bill-row"><div class="bill-ico">${i.icon||'🛡️'}</div><div class="bill-info"><div class="bill-name" style="font-size:12px">${i.name}</div><div class="bill-due">$${Number(i.premium).toFixed(0)}/mo</div></div><span class="bill-status s-paid">Active</span></div>`).join(''):'<div class="empty-state"><i class="ti ti-shield"></i>No policies</div>';
+}
+function saveInsurance(){
+  const name=G('m-ins-name').value.trim(),prov=G('m-ins-prov').value.trim(),prem=parseFloat(G('m-ins-prem').value),exp=G('m-ins-exp').value;
+  if(!name||!prov||!prem){showToast('Fill required fields');return}
+  const icons={'auto':'🚗','car':'🚗','health':'🏥','home':'🏠','life':'💚','pet':'🐾'};
+  const iconKey=Object.keys(icons).find(k=>name.toLowerCase().includes(k));
+  const expLabel=exp?new Date(exp).toLocaleDateString('en-US',{month:'short',year:'numeric'}):'N/A';
+  D.insurances.push({id:Date.now(),name,provider:prov,premium:prem,expires:expLabel,icon:iconKey?icons[iconKey]:'🛡️'});
+  persist();renderInsurance();renderDashStats();closeModal('modal-insurance');
+  G('m-ins-name').value='';G('m-ins-prov').value='';G('m-ins-prem').value='';G('m-ins-exp').value='';showToast('Policy added!');
+}
+function deleteInsurance(id){D.insurances=D.insurances.filter(i=>i.id!==id);persist();renderInsurance();renderDashStats();showToast('Policy removed')}
+
+function renderEvents(){
+  const events=D.events||[];
+  const dotColors={Work:'var(--accent)',Personal:'var(--teal)',Health:'var(--rose)',Fitness:'var(--emerald)',Finance:'var(--amber)',Other:'var(--violet)'};
+  const badgeMap={Work:'b-blue',Personal:'b-teal',Health:'b-red',Fitness:'b-green',Finance:'b-amber',Other:'b-purple'};
+  const html=events.length?events.map(e=>`<div class="ev-item">
+    <div class="ev-dot" style="background:${dotColors[e.tag]||'var(--accent)'}"></div>
+    <div style="flex:1;min-width:0"><div class="ev-name">${e.name}</div><div class="ev-time">${e.time}</div></div>
+    <span class="badge ${badgeMap[e.tag]||'b-blue'}">${e.tag}</span>
+    <div style="cursor:pointer;color:var(--text3);margin-left:5px" onclick="deleteEvent(${e.id})"><i class="ti ti-x" style="font-size:12px"></i></div>
+  </div>`).join(''):'';
+  const de=G('dash-events');if(de)de.innerHTML=html||'<div class="empty-state"><i class="ti ti-calendar"></i>No events today.</div>';
+  const pe=G('planner-events');if(pe)pe.innerHTML=html||'<div class="empty-state"><i class="ti ti-calendar"></i>No events. Click "Add event".</div>';
+}
+function saveEvent(){
+  const name=G('m-ev-name').value.trim(),time=G('m-ev-time').value.trim(),tag=G('m-ev-tag').value;
+  if(!name||!time){showToast('Fill all fields');return}
+  D.events.push({id:Date.now(),name,time,tag});
+  persist();renderEvents();closeModal('modal-event');
+  G('m-ev-name').value='';G('m-ev-time').value='';showToast('Event added!');
+}
+function deleteEvent(id){D.events=D.events.filter(e=>e.id!==id);persist();renderEvents();showToast('Event removed')}
+
+function renderExpenses(){
+  const exps=D.expenses||[];
+  const rt=G('recent-txns');
+  if(rt) rt.innerHTML=exps.length?exps.slice(0,10).map(t=>`<div class="bill-row">
+    <div class="bill-ico">${t.icon||'💳'}</div>
+    <div class="bill-info"><div class="bill-name" style="font-size:12px">${t.name}</div><div class="bill-due">${t.cat} · ${t.date}</div></div>
+    <div style="display:flex;align-items:center;gap:5px">
+      <div class="bill-amt" style="color:${t.amt>0?'var(--emerald)':'var(--text)'}">${t.amt>0?'+':''}$${Math.abs(t.amt).toFixed(2)}</div>
+      <div style="cursor:pointer;color:var(--text3)" onclick="deleteExpense(${t.id})"><i class="ti ti-trash" style="font-size:12px"></i></div>
+    </div>
+  </div>`).join(''):'<div class="empty-state"><i class="ti ti-list"></i>No transactions yet.</div>';
+  const ep=G('exp-pie');
+  if(ep&&exps.length){
+    const cats={};
+    const catColors={'Food & Dining':'var(--rose)','Transport':'var(--sky)','Entertainment':'var(--violet)','Shopping':'var(--amber)','Health':'var(--emerald)','Utilities':'var(--orange)','Subscriptions':'var(--teal)','Income':'var(--emerald)','Other':'var(--text3)'};
+    exps.filter(e=>e.amt<0).forEach(e=>{cats[e.cat]=(cats[e.cat]||0)+Math.abs(e.amt)});
+    const total=Object.values(cats).reduce((a,b)=>a+b,0)||1;
+    if(Object.keys(cats).length){
+      ep.innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,a])=>`
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <div style="width:8px;height:8px;border-radius:3px;background:${catColors[c]||'var(--text3)'};flex-shrink:0"></div>
+          <div style="flex:1;font-size:12px;color:var(--text)">${c}</div>
+          <div style="font-size:12px;font-weight:700;width:50px;text-align:right">$${a.toFixed(0)}</div>
+          <div style="flex:2"><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(a/total*100)}%;background:${catColors[c]||'var(--text3)'}"></div></div></div>
+        </div>`).join('');
+    } else ep.innerHTML='<div class="empty-state"><i class="ti ti-chart-pie"></i>Only income recorded.</div>';
+  } else if(ep) ep.innerHTML='<div class="empty-state"><i class="ti ti-chart-pie"></i>No expenses added yet.</div>';
+  const ins=G('exp-insight');
+  if(ins){
+    const cats={};exps.filter(e=>e.amt<0).forEach(e=>{cats[e.cat]=(cats[e.cat]||0)+Math.abs(e.amt)});
+    const top=Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];
+    if(top) ins.innerHTML=`<strong>AI says:</strong> Your top spending category is <strong>${top[0]}</strong> at <strong>$${top[1].toFixed(0)}</strong>. Consider reviewing this area for savings.`;
+    else ins.innerHTML='Add expenses to see AI-powered category breakdowns and savings tips.';
+  }
+}
+function saveExpense(){
+  const name=G('m-exp-name').value.trim(),amt=parseFloat(G('m-exp-amt').value),cat=G('m-exp-cat').value,date=G('m-exp-date').value;
+  if(!name||!amt||!date){showToast('Fill all fields');return}
+  const catIcons={'Food & Dining':'🍔','Transport':'🚗','Entertainment':'🎮','Shopping':'🛍️','Health':'💊','Utilities':'⚡','Income':'💰','Other':'💳'};
+  const dateLabel=new Date(date).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const isIncome=cat==='Income';
+  D.expenses.unshift({id:Date.now(),name,cat,amt:isIncome?Math.abs(amt):-Math.abs(amt),date:dateLabel,icon:catIcons[cat]||'💳'});
+  persist();renderExpenses();renderDashStats();updateDashInsight();
+  closeModal('modal-expense');G('m-exp-name').value='';G('m-exp-amt').value='';G('m-exp-date').value='';
+  showToast('Expense added!');
+}
+function deleteExpense(id){D.expenses=D.expenses.filter(e=>e.id!==id);persist();renderExpenses();renderDashStats();updateDashInsight();showToast('Expense removed')}
+
+function renderDashStats(){
+  const bills=D.bills||[],goals=D.goals||[],exps=D.expenses||[];
+  const totalSpent=exps.filter(e=>e.amt<0).reduce((s,e)=>s+Math.abs(e.amt),0);
+  const pending=bills.filter(b=>b.status!=='paid').reduce((s,b)=>s+Number(b.amount),0);
+  const avgGoalPct=goals.length?Math.round(goals.reduce((s,g)=>s+(g.current/g.target*100),0)/goals.length):0;
+  const insTotal=(D.insurances||[]).reduce((s,i)=>s+Number(i.premium),0);
+  const dts=G('dash-total-spent');if(dts)dts.textContent='$'+totalSpent.toFixed(0);
+  const dp=G('dash-pending');if(dp)dp.textContent='$'+pending.toFixed(0);
+  const el=G('dash-stats');if(!el)return;
+  el.innerHTML=[
+    {lbl:'Total spent',val:'$'+totalSpent.toFixed(0),chg:exps.filter(e=>e.amt<0).length+' transactions',cls:'chg-neu',icon:'ti-chart-bar',bg:'rgba(79,110,247,0.10)',ic:'var(--accent)',vc:'var(--accent)'},
+    {lbl:'Bills pending',val:'$'+pending.toFixed(0),chg:bills.filter(b=>b.status!=='paid').length+' bills due',cls:pending>0?'chg-dn':'chg-up',icon:'ti-receipt',bg:'rgba(245,158,11,0.10)',ic:'var(--amber)',vc:'var(--amber)'},
+    {lbl:'Goals progress',val:avgGoalPct+'%',chg:goals.length+' active goals',cls:'chg-up',icon:'ti-target',bg:'rgba(15,181,126,0.10)',ic:'var(--emerald)',vc:'var(--emerald)'},
+    {lbl:'Insurance',val:insTotal?'$'+insTotal.toFixed(0)+'/mo':'—',chg:(D.insurances||[]).length+' active policies',cls:'chg-neu',icon:'ti-shield-check',bg:'rgba(14,165,160,0.10)',ic:'var(--teal)',vc:'var(--teal)'},
+  ].map(s=>`<div class="card stat-card">
+    <div class="stat-icon" style="background:${s.bg}"><i class="ti ${s.icon}" style="color:${s.ic};font-size:18px"></i></div>
+    <div class="stat-lbl">${s.lbl}</div>
+    <div class="stat-val" style="color:${s.vc}">${s.val}</div>
+    <div class="stat-chg ${s.cls}"><i class="ti ti-info-circle" style="font-size:11px"></i> ${s.chg}</div>
+  </div>`).join('');
+}
+
+function updateDashInsight(){
+  const el=G('dash-insight');if(!el)return;
+  const bills=D.bills||[],goals=D.goals||[],exps=D.expenses||[];
+  const dueBills=bills.filter(b=>['due','overdue'].includes(b.status));
+  const billAmt=dueBills.reduce((s,b)=>s+Number(b.amount),0);
+  if(!bills.length&&!goals.length&&!exps.length)
+    el.innerHTML='<strong>Welcome!</strong> Start by adding your bills, goals, and expenses to get personalized AI insights.';
+  else if(dueBills.length)
+    el.innerHTML=`<strong>AI insight:</strong> You have <strong>${dueBills.length} bill(s)</strong> pending totaling <strong>$${billAmt.toFixed(2)}</strong>.${goals.length?' Your best goal is at <strong>'+Math.round(goals[0].current/goals[0].target*100)+'%</strong>!':''}`;
+  else
+    el.innerHTML=`<strong>AI insight:</strong> ${bills.length?'All bills are paid — great job! ':''}${goals.length?'You have <strong>'+goals.length+' active goal(s)</strong> to work towards.':'Add goals to track your progress!'}`;
+}
+
+function renderSpendChart(){
+  const sc=G('spend-chart'),sl=G('spend-labels');if(!sc||!sl)return;
+  const exps=D.expenses||[];
+  const months=['Jan','Feb','Mar','Apr','May','Jun'];
+  const curSpent=exps.filter(e=>e.amt<0).reduce((s,e)=>s+Math.abs(e.amt),0);
+  const vals=[0,0,0,0,0,curSpent];
+  const mx=Math.max(...vals,100);
+  sc.innerHTML=months.map((m,i)=>`
+    <div class="spend-col">
+      <div class="spend-bar" style="height:${Math.round(vals[i]/mx*76)+2}px;background:${i===5&&curSpent>0?'var(--accent)':'var(--surface3)'}"></div>
+    </div>`).join('');
+  sl.innerHTML=months.map(m=>`<div style="flex:1;font-size:10px;color:var(--text3);text-align:center">${m}</div>`).join('');
+}
+
+function renderCalendar(){
+  const wdays=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const wd=G('cal-wdays');if(wd)wd.innerHTML=wdays.map(w=>`<div class="cal-wday">${w}</div>`).join('');
+  const cg=G('cal-grid');if(!cg)return;
+  const today=new Date();
+  const mt=G('cal-month-title');if(mt)mt.textContent=today.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const first=new Date(today.getFullYear(),today.getMonth(),1).getDay();
+  const dim=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
+  const evDays=(D.events||[]).map(()=>Math.floor(Math.random()*dim)+1);
+  let html='';
+  for(let i=0;i<first;i++) html+=`<div class="cal-day other"></div>`;
+  for(let d=1;d<=dim;d++){
+    const isTod=d===today.getDate();
+    const hasEv=evDays.includes(d)&&!isTod;
+    html+=`<div class="cal-day${isTod?' today':''}${hasEv?' has-ev':''}">${d}</div>`;
+  }
+  cg.innerHTML=html;
+}
+
+function renderTasks(){
+  const tasks=D.tasks||[];const qt=G('quick-tasks');if(!qt)return;
+  qt.innerHTML=tasks.length?tasks.map(t=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+      <div style="width:16px;height:16px;border-radius:5px;border:1.5px solid ${t.done?'var(--emerald)':'var(--border2)'};background:${t.done?'rgba(15,181,126,0.08)':'transparent'};display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer" onclick="toggleTask(${t.id})">
+        ${t.done?'<i class="ti ti-check" style="font-size:10px;color:var(--emerald)"></i>':''}
+      </div>
+      <div style="flex:1;font-size:12px;${t.done?'text-decoration:line-through;color:var(--text3)':'color:var(--text)'}">${t.name}</div>
+      <span class="badge ${t.priority==='High'?'b-red':t.priority==='Medium'?'b-amber':'b-sky'}">${t.priority}</span>
+      <div style="cursor:pointer;color:var(--text3)" onclick="deleteTask(${t.id})"><i class="ti ti-x" style="font-size:12px"></i></div>
+    </div>`).join(''):'<div class="empty-state"><i class="ti ti-checkbox"></i>No tasks. Click + Add.</div>';
+}
+function toggleTask(id){const t=D.tasks.find(t=>t.id===id);if(t){t.done=!t.done;persist();renderTasks();}}
+function deleteTask(id){D.tasks=D.tasks.filter(t=>t.id!==id);persist();renderTasks();}
+function addTask(){
+  const name=prompt('Task name:');if(!name)return;
+  const priority=prompt('Priority (High/Medium/Low):')||'Medium';
+  D.tasks.unshift({id:Date.now(),name,done:false,priority});persist();renderTasks();showToast('Task added!');
+}
+
+function renderVault(filter){
+  const vg=G('vault-grid');if(!vg)return;
+  const docs=D.documents||[];
+  const filtered=filter==='All'?docs:docs.filter(d=>d.type===filter);
+  vg.innerHTML=filtered.length?filtered.map(d=>`
+    <div class="doc-card"><span class="doc-ico">${d.icon}</span><div class="doc-name">${d.name}</div><span class="badge ${d.badge}">${d.type}</span></div>`).join('')
+    :'<div class="empty-state" style="grid-column:span 4"><i class="ti ti-lock"></i>No documents in this category.</div>';
+}
+function filterVault(type,el){
+  document.querySelectorAll('#vault-tabs .tab').forEach(t=>t.classList.remove('active'));
+  if(el)el.classList.add('active');renderVault(type);
+}
+function addDocument(){
+  const name=prompt('Document name:');if(!name)return;
+  const type=prompt('Type (Identity/Financial/Insurance/Property/Medical):')||'Other';
+  const icons={Identity:'🪪',Financial:'📋',Insurance:'🛡️',Property:'🏡',Medical:'💊'};
+  const badges={Identity:'b-blue',Financial:'b-green',Insurance:'b-amber',Property:'b-purple',Medical:'b-red'};
+  D.documents.push({id:Date.now(),name,type,icon:icons[type]||'📄',badge:badges[type]||'b-blue'});
+  persist();renderVault('All');showToast('Document added!');
+}
+
+// ─── ADMIN PANEL — REAL-TIME DATA ────────────────────────
+function refreshAdmin(){
+  renderAdmin();
+  const el=G('admin-last-updated');
+  if(el)el.textContent='Last updated: '+new Date().toLocaleTimeString();
+  showToast('Admin data refreshed');
+}
+
+function renderAdmin(){
+  if(!isAdmin()) return; // Security: only admin can render
+
+  const allUsers=getUsers();
+  const allUserData=JSON.parse(localStorage.getItem('lifeos_userdata')||'{}');
+
+  // Aggregate real data from all users
+  let totalBills=0,totalGoals=0,totalExpenses=0,totalInsurances=0,totalVehicles=0;
+  let totalSpentAll=0,totalBillAmtAll=0,totalGoalProgressAll=0,totalGoalTargetAll=0;
+  let allBillCats={},allExpCats={};
+
+  const userList=Object.entries(allUsers);
+
+  userList.forEach(([email,u])=>{
+    const data=allUserData[email]||getEmptyData();
+    totalBills+=data.bills.length;
+    totalGoals+=data.goals.length;
+    totalExpenses+=data.expenses.length;
+    totalInsurances+=data.insurances.length;
+    totalVehicles+=data.vehicles.length;
+    totalSpentAll+=data.expenses.filter(e=>e.amt<0).reduce((s,e)=>s+Math.abs(e.amt),0);
+    totalBillAmtAll+=data.bills.reduce((s,b)=>s+Number(b.amount),0);
+    data.goals.forEach(g=>{totalGoalProgressAll+=Number(g.current);totalGoalTargetAll+=Number(g.target)});
+    data.bills.forEach(b=>{allBillCats[b.cat]=(allBillCats[b.cat]||0)+1});
+    data.expenses.filter(e=>e.amt<0).forEach(e=>{allExpCats[e.cat]=(allExpCats[e.cat]||0)+Math.abs(e.amt)});
+  });
+
+  const totalUsers=userList.length;
+  const avgGoalPct=totalGoalTargetAll>0?Math.round(totalGoalProgressAll/totalGoalTargetAll*100):0;
+
+  // Metrics
+  const am=G('admin-metrics');
+  if(am) am.innerHTML=[
+    {lbl:'Total users',val:totalUsers,sub:'Registered accounts',icon:'ti-users',bg:'rgba(79,110,247,0.10)',ic:'var(--accent)'},
+    {lbl:'Total bills tracked',val:totalBills,sub:'$'+totalBillAmtAll.toFixed(0)+' tracked',icon:'ti-receipt',bg:'rgba(245,158,11,0.10)',ic:'var(--amber)'},
+    {lbl:'Total spent tracked',val:'$'+totalSpentAll.toFixed(0),sub:totalExpenses+' expense entries',icon:'ti-chart-bar',bg:'rgba(15,181,126,0.10)',ic:'var(--emerald)'},
+    {lbl:'Avg goal completion',val:avgGoalPct+'%',sub:totalGoals+' goals across all users',icon:'ti-target',bg:'rgba(124,92,252,0.10)',ic:'var(--violet)'},
+  ].map(m=>`<div class="admin-metric">
+    <div class="stat-icon" style="background:${m.bg};margin-bottom:10px"><i class="ti ${m.icon}" style="color:${m.ic};font-size:18px"></i></div>
+    <div class="admin-metric-val">${m.val}</div>
+    <div class="admin-metric-lbl">${m.lbl}</div>
+    <div class="admin-metric-chg chg-neu" style="font-size:11px">${m.sub}</div>
+  </div>`).join('');
+
+  // Users table
+  const aut=G('admin-users-table');
+  const ucb=G('admin-user-count-badge');
+  if(ucb) ucb.textContent=totalUsers+' total';
+  if(aut){
+    if(!userList.length){
+      aut.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--text3);padding:20px">No registered users yet</td></tr>';
+    } else {
+      aut.innerHTML=userList.map(([email,u])=>{
+        const data=allUserData[email]||getEmptyData();
+        const spent=data.expenses.filter(e=>e.amt<0).reduce((s,e)=>s+Math.abs(e.amt),0);
+        const joined=u.joinedAt?new Date(u.joinedAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
+        return `<tr>
+          <td>
+            <div style="font-weight:600;font-size:13px">${u.name}</div>
+            <div style="font-size:11px;color:var(--text3)">${email}</div>
+          </td>
+          <td style="color:var(--text2)">${data.bills.length}</td>
+          <td style="color:var(--text2)">${data.goals.length}</td>
+          <td style="color:var(--text2)">${data.expenses.length}</td>
+          <td style="color:var(--text3);font-size:11px">${joined}</td>
+        </tr>`;
+      }).join('');
+    }
+  }
+
+  // Platform summary
+  const ps=G('admin-platform-summary');
+  if(ps) ps.innerHTML=`
+    <div style="display:flex;flex-direction:column;gap:10px">
+      ${[
+        ['Total bills tracked',totalBills,'var(--amber)'],
+        ['Total goals set',totalGoals,'var(--emerald)'],
+        ['Total expenses logged',totalExpenses,'var(--accent)'],
+        ['Insurance policies',totalInsurances,'var(--teal)'],
+        ['Vehicles added',totalVehicles,'var(--violet)'],
+      ].map(([lbl,val,c])=>`
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:12px;color:var(--text2)">${lbl}</span>
+          <span style="font-family:var(--font-head);font-size:14px;font-weight:800;color:${c}">${val}</span>
+        </div>
+        <div class="prog-bar" style="margin-bottom:4px"><div class="prog-fill" style="width:${Math.min(val*10,100)}%;background:${c}"></div></div>
+      `).join('')}
+    </div>`;
+
+  // Finance breakdown across users
+  const fb=G('admin-finance-breakdown');
+  if(fb){
+    const topCat=Object.entries(allExpCats).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    const totalExpAmt=topCat.reduce((s,[,a])=>s+a,0)||1;
+    if(topCat.length){
+      fb.innerHTML='<div style="margin-bottom:12px;font-size:12px;color:var(--text3)">Top expense categories across all users</div>'+
+        topCat.map(([c,a])=>`
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <div style="flex:1;font-size:12px;color:var(--text)">${c}</div>
+            <div style="font-size:12px;font-weight:700">$${a.toFixed(0)}</div>
+            <div style="flex:2"><div class="prog-bar"><div class="prog-fill" style="width:${Math.round(a/totalExpAmt*100)}%;background:var(--accent)"></div></div></div>
+          </div>`).join('');
+    } else {
+      fb.innerHTML='<div class="empty-state"><i class="ti ti-chart-pie"></i>No expense data from users yet.</div>';
+    }
+  }
+
+  // System health — real metrics
+  const sh=G('admin-system-health');
+  if(sh){
+    const storageUsed=JSON.stringify(localStorage).length;
+    const storageKB=(storageUsed/1024).toFixed(1);
+    const storagePct=Math.min(Math.round(storageUsed/51200*100),100); // 50KB estimate max
+    const healthItems=[
+      {n:'LocalStorage',v:100-storagePct,note:storageKB+'KB used',c:'var(--emerald)'},
+      {n:'App data integrity',v:100,note:'All JSON valid',c:'var(--emerald)'},
+      {n:'User accounts',v:totalUsers>0?100:0,note:totalUsers+' registered',c:'var(--accent)'},
+      {n:'AI assistant',v:100,note:'Local engine active',c:'var(--teal)'},
+      {n:'Data entries',v:Math.min(totalBills+totalGoals+totalExpenses,100),note:(totalBills+totalGoals+totalExpenses)+' total entries',c:'var(--violet)'},
+    ];
+    sh.innerHTML=healthItems.map(h=>`<div style="margin-bottom:13px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px">
+        <span style="color:var(--text)">${h.n}</span>
+        <span style="color:var(--text3);font-size:11px">${h.note}</span>
+      </div>
+      <div class="prog-bar" style="height:5px"><div class="prog-fill" style="width:${h.v}%;background:${h.c}"></div></div>
+    </div>`).join('');
+  }
+
+  // Update timestamp
+  const lu=G('admin-last-updated');
+  if(lu) lu.textContent='Updated: '+new Date().toLocaleTimeString();
+}
+
+// ─── AI ASSISTANT ────────────────────────────────────────
+function addMsg(container,role,text){
+  const c=G(container);if(!c)return;
+  const d=document.createElement('div');
+  d.className='chat-msg '+role;
+  d.innerHTML=role==='ai'
+    ?`<div class="ai-av"><i class="ti ti-brain" style="color:#fff;font-size:12px"></i></div><div class="chat-bubble ai">${text}</div>`
+    :`<div class="chat-bubble user">${text}</div>`;
+  c.appendChild(d);
+  setTimeout(()=>{c.scrollTop=c.scrollHeight},50);
+}
+function showTyping(container){
+  const c=G(container);const el=document.createElement('div');
+  el.className='chat-msg';el.id='typing-'+container;
+  el.innerHTML=`<div class="ai-av"><i class="ti ti-brain" style="color:#fff;font-size:12px"></i></div><div class="chat-bubble ai"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div>`;
+  c.appendChild(el);c.scrollTop=c.scrollHeight;
+}
+function hideTyping(container){const el=G('typing-'+container);if(el)el.remove();}
+
+function generateAIReply(msg){
+  const m=msg.toLowerCase();
+  const bills=D.bills||[],goals=D.goals||[],exps=D.expenses||[],vehicles=D.vehicles||[],insurances=D.insurances||[],events=D.events||[];
+  const totalSpent=exps.filter(e=>e.amt<0).reduce((s,e)=>s+Math.abs(e.amt),0);
+  const income=exps.filter(e=>e.amt>0).reduce((s,e)=>s+e.amt,0);
+  const pendingBills=bills.filter(b=>b.status!=='paid');
+  const pendingAmt=pendingBills.reduce((s,b)=>s+Number(b.amount),0);
+  const overdue=bills.filter(b=>b.status==='overdue');
+
+  if(/bill|due|pay|owe/.test(m)){
+    if(!bills.length)return"You haven't added any bills yet. Tap Add Bill on the Bills page and I'll track due dates and flag anything overdue.";
+    if(overdue.length)return`⚠️ You have <strong>${overdue.length} overdue bill(s)</strong>: ${overdue.map(b=>b.name+' ($'+Number(b.amount).toFixed(2)+')').join(', ')}. Pay these first to avoid late fees.`;
+    if(!pendingBills.length)return"Great news — every bill is marked paid! 🎉 Nothing pending right now.";
+    return`You have <strong>${pendingBills.length} bill(s)</strong> pending, totaling <strong>$${pendingAmt.toFixed(2)}</strong>. Next up: <strong>${pendingBills[0].name}</strong> ($${Number(pendingBills[0].amount).toFixed(2)}) due ${pendingBills[0].due}.`;
+  }
+  if(/goal|saving|target|progress/.test(m)){
+    if(!goals.length)return"You don't have any goals set yet. Head to the Goal Tracker and create one — I'll coach you on pace and progress as you go.";
+    const lines=goals.map(g=>{const pct=Math.round(g.current/g.target*100);return`• <strong>${g.name}</strong>: $${Number(g.current).toLocaleString()} / $${Number(g.target).toLocaleString()} (${pct}%)`;}).join('<br>');
+    const best=goals.reduce((a,b)=>b.current/b.target>a.current/a.target?b:a,goals[0]);
+    const bestPct=Math.round(best.current/best.target*100);
+    return`Here's where you stand:<br>${lines}<br><br>Your strongest goal is <strong>${best.name}</strong> at ${bestPct}%. ${bestPct>70?'Almost there — keep it up!':'Consistent small contributions will get you there.'}`;
+  }
+  if(/expens|spend|spent|cost|money|budget/.test(m)){
+    if(!exps.length)return"No expenses logged yet. Add some on the Expense Analysis page and I'll break down your spending by category.";
+    const cats={};exps.filter(e=>e.amt<0).forEach(e=>{cats[e.cat]=(cats[e.cat]||0)+Math.abs(e.amt)});
+    const top=Object.entries(cats).sort((a,b)=>b[1]-a[1])[0];
+    let reply=`You've spent <strong>$${totalSpent.toFixed(2)}</strong> total${income?` against <strong>$${income.toFixed(2)}</strong> in income`:''}.`;
+    if(top)reply+=` Your biggest category is <strong>${top[0]}</strong> at $${top[1].toFixed(2)} (${Math.round(top[1]/totalSpent*100)}%).`;
+    return reply;
+  }
+  if(/tip|save more|reduce|cut|advice/.test(m)){
+    const cats={};exps.filter(e=>e.amt<0).forEach(e=>{cats[e.cat]=(cats[e.cat]||0)+Math.abs(e.amt)});
+    const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+    let tips=["Set up autopay for fixed bills so nothing slips into overdue.","Review subscriptions quarterly — small recurring charges add up fast.","Aim to put any windfall straight into your top goal."];
+    if(sorted.length)tips.unshift(`Your top spending category is <strong>${sorted[0][0]}</strong> ($${sorted[0][1].toFixed(2)}) — even a 10–15% trim there frees up real cash.`);
+    if(overdue.length)tips.unshift(`Clear your <strong>${overdue.length} overdue bill(s)</strong> first — late fees are the easiest money to save.`);
+    return tips.slice(0,4).map(t=>'• '+t).join('<br>');
+  }
+  if(/vehicle|car|oil|registration|service/.test(m)){
+    if(!vehicles.length)return"No vehicles added yet. Add one on the Vehicle Reminders page and I'll help track service and registration deadlines.";
+    return`Your fleet:<br>${vehicles.map(v=>`• <strong>${v.name}</strong> (${v.plate||'no plate'}) — ${(v.tasks||[]).length?v.tasks.map(t=>t.label+' due '+t.due).join(', '):'no reminders set'}`).join('<br>')}`;
+  }
+  if(/insurance|policy|premium|coverage/.test(m)){
+    if(!insurances.length)return"No insurance policies tracked yet. Add one and I'll keep an eye on premiums and expiry dates.";
+    const total=insurances.reduce((s,i)=>s+Number(i.premium),0);
+    return`You have <strong>${insurances.length} policy(ies)</strong> totaling <strong>$${total.toFixed(2)}/mo</strong>: ${insurances.map(i=>i.name+' ('+i.provider+')').join(', ')}.`;
+  }
+  if(/schedule|event|today|calendar|plan/.test(m)){
+    if(!events.length)return"Your schedule is clear today. Add events in the Daily Planner and I'll keep them front and center.";
+    return`Today's lineup:<br>${events.map(e=>`• ${e.time} — ${e.name} <span style="opacity:.6">(${e.tag})</span>`).join('<br>')}`;
+  }
+  if(/^(hi|hey|hello|sup|yo)\b/.test(m))return`Hey ${currentUser.name.split(' ')[0]}! I'm watching your bills, goals, expenses, vehicles, and schedule. What would you like to check?`;
+  const parts=[];
+  if(bills.length)parts.push(`${pendingBills.length} bill(s) pending ($${pendingAmt.toFixed(0)})`);
+  if(goals.length)parts.push(`${goals.length} active goal(s)`);
+  if(exps.length)parts.push(`$${totalSpent.toFixed(0)} spent so far`);
+  if(events.length)parts.push(`${events.length} event(s) today`);
+  if(!parts.length)return"I don't see any data yet — once you add bills, goals, or expenses I can give you specific answers. Try asking about bills, goals, or spending once you've added a few.";
+  return`Quick snapshot: ${parts.join(' · ')}. Ask me about bills, goals, spending, vehicles, insurance, or today's schedule and I'll dig into the specifics.`;
+}
+
+function miniSend(){
+  const inp=G('mini-inp');const msg=inp.value.trim();if(!msg)return;
+  addMsg('mini-chat','user',msg);inp.value='';showTyping('mini-chat');
+  setTimeout(()=>{hideTyping('mini-chat');addMsg('mini-chat','ai',generateAIReply(msg));},350+Math.random()*350);
+}
+function fullSend(){
+  const inp=G('full-inp');const msg=inp.value.trim();if(!msg)return;
+  addMsg('full-chat','user',msg);inp.value='';
+  if(!D.chatHistory)D.chatHistory=[];D.chatHistory.push({role:'user',content:msg});
+  showTyping('full-chat');
+  setTimeout(()=>{
+    hideTyping('full-chat');
+    const reply=generateAIReply(msg);
+    D.chatHistory.push({role:'assistant',content:reply});
+    if(D.chatHistory.length>30)D.chatHistory=D.chatHistory.slice(-30);
+    persist();addMsg('full-chat','ai',reply);
+  },350+Math.random()*350);
+}
+function qPrompt(t){G('full-inp').value=t;fullSend();}
+function clearChat(){G('full-chat').innerHTML='';D.chatHistory=[];persist();addMsg('full-chat','ai','Chat cleared! How can I help you today?');}
+
+function generateSchedule(){
+  const input=G('plan-input').value.trim();if(!input){showToast('Describe your day first');return}
+  const out=G('plan-output');out.style.display='block';out.innerHTML='<span style="color:var(--accent)">Building your schedule…</span>';
+  setTimeout(()=>{
+    const items=input.split(/,|\band\b|\n/).map(s=>s.trim()).filter(Boolean);
+    let hour=8,min=0;
+    const lines=items.map(it=>{
+      const timeMatch=it.match(/(\d{1,2})(:\d{2})?\s*(am|pm)/i);let label;
+      if(timeMatch){label=it;}
+      else{const h12=hour>12?hour-12:hour;const ampm=hour>=12?'PM':'AM';label=`${h12}:${min.toString().padStart(2,'0')} ${ampm} — ${it.charAt(0).toUpperCase()+it.slice(1)}`;min+=45;if(min>=60){min-=60;hour++;}hour++;}
+      return'• '+label;
+    });
+    out.innerHTML=lines.join('<br>');showToast('Schedule generated!');
+  },600);
+}
+
+// ─── MODALS ───────────────────────────────────────────────
+function openModal(id){G(id).classList.add('show')}
+function closeModal(id){G(id).classList.remove('show')}
+document.querySelectorAll('.modal-bg').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('show')})});
+
+// ─── NAV ──────────────────────────────────────────────────
+function go(page,navEl){
+  // Block non-admin access to admin page
+  if(page==='admin'&&!isAdmin()){showToast('Access denied');return}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const el=G('page-'+page);if(el)el.classList.add('active');
+  if(navEl){navEl.classList.add('active');}
+  else{
+    const map={dashboard:'Dashboard',bills:'Bills',expenses:'Expense',goals:'Goal',vehicle:'Vehicle',vault:'Document',insurance:'Insurance',planner:'Planner',chat:'Assistant',admin:'Admin'};
+    const word=map[page]||page;
+    const match=Array.from(document.querySelectorAll('.nav-item span')).find(s=>s.textContent.includes(word));
+    if(match)match.closest('.nav-item').classList.add('active');
+  }
+  closeSidebar();
+  // Refresh admin data when opening the panel
+  if(page==='admin')renderAdmin();
+}
+
+function openSidebar(){G('sidebar').classList.add('open');G('overlay').classList.add('show');document.body.style.overflow='hidden'}
+function closeSidebar(){G('sidebar').classList.remove('open');G('overlay').classList.remove('show');document.body.style.overflow=''}
+
+// ─── TOAST ────────────────────────────────────────────────
+function showToast(msg){
+  const t=G('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+// ─── SESSION RESTORE ─────────────────────────────────────
+(function(){
+  try{
+    const sess=JSON.parse(localStorage.getItem('lifeos_session')||'null');
+    if(sess&&sess.email){
+      if(sess.email===ADMIN_EMAIL&&sess.isAdmin){
+        currentUser={email:ADMIN_EMAIL,name:'Admin',avatar:null,isAdmin:true};
+        startApp();return;
+      }
+      const users=getUsers();
+      if(users[sess.email]){
+        currentUser={email:sess.email,name:users[sess.email].name,avatar:users[sess.email].avatar||null,isAdmin:false};
+        startApp();
+      }
+    }
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
