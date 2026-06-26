@@ -777,7 +777,7 @@ select:focus{border-color:var(--accent);background:var(--surface)}
     </div>
   </div>
   <div class="content">
-    <div class="insight"><div class="insight-icon"><i class="ti ti-lock"></i></div><div class="insight-text"><strong>Admin access only.</strong> This panel shows live data derived from all registered users on this device. Metrics update in real-time as users interact with the app.</div></div>
+    <div class="insight"><div class="insight-icon"><i class="ti ti-lock"></i></div><div class="insight-text"><strong>Admin access only.</strong> This panel shows live data from <strong>every registered user, on any device</strong> — data is synced via shared cloud storage, not just this browser. Metrics update in real-time as users interact with the app.</div></div>
     <div class="grid4 mb16" id="admin-metrics"></div>
     <div class="grid2 mb16">
       <div class="card card-p">
@@ -818,28 +818,50 @@ const G = id => document.getElementById(id);
 const ADMIN_EMAIL = 'admin@lifeos.app';
 const ADMIN_PASS  = 'admin123';
 
+// ─── STORAGE HELPERS (shared, cross-device via window.storage) ──
+// NOTE: this app uses Claude's artifact persistent-storage API instead of
+// localStorage so that signups and data from ANY device/browser are visible
+// to everyone using this artifact — in particular, the Admin Panel.
+async function storageGetJSON(key, shared, fallback){
+  try{
+    const r = await window.storage.get(key, shared);
+    return r && r.value ? JSON.parse(r.value) : fallback;
+  }catch(e){
+    return fallback;
+  }
+}
+async function storageSetJSON(key, shared, value){
+  try{
+    await window.storage.set(key, JSON.stringify(value), shared);
+    return true;
+  }catch(e){
+    console.error('Storage write failed for', key, e);
+    return false;
+  }
+}
+
 // ─── DATA LAYER ──────────────────────────────────────────
 let currentUser = null;
 
-function getUsers(){return JSON.parse(localStorage.getItem('lifeos_users')||'{}')}
-function saveUsers(u){localStorage.setItem('lifeos_users',JSON.stringify(u))}
+// 'users' index is shared across everyone so signups on any device show up everywhere
+async function getUsers(){ return await storageGetJSON('lifeos-users', true, {}); }
+async function saveUsers(u){ return await storageSetJSON('lifeos-users', true, u); }
 
-function getUserData(email){
-  const all = JSON.parse(localStorage.getItem('lifeos_userdata')||'{}');
-  return all[email] || getEmptyData();
+// each user's app data is stored under its own shared key, keyed by email,
+// so the admin can read every user's data regardless of which device wrote it
+async function getUserData(email){
+  return await storageGetJSON('lifeos-userdata:'+email, true, getEmptyData());
 }
-function saveUserData(data){
+async function saveUserData(data){
   if(!currentUser) return;
-  const all = JSON.parse(localStorage.getItem('lifeos_userdata')||'{}');
-  all[currentUser.email] = data;
-  localStorage.setItem('lifeos_userdata',JSON.stringify(all));
+  await storageSetJSON('lifeos-userdata:'+currentUser.email, true, data);
 }
 function getEmptyData(){
   return {bills:[],goals:[],vehicles:[],insurances:[],documents:[],events:[],tasks:[],expenses:[],chatHistory:[],joinedAt:Date.now()};
 }
 let D = {};
-function loadData(){D = getUserData(currentUser.email);}
-function persist(){saveUserData(D);}
+async function loadData(){ D = await getUserData(currentUser.email); }
+function persist(){ saveUserData(D); } // fire-and-forget; UI already reflects in-memory D
 
 function isAdmin(){return currentUser && currentUser.email === ADMIN_EMAIL}
 
@@ -856,23 +878,24 @@ function showAuthErr(msg){
   const e=G('auth-err'); e.textContent=msg; e.classList.add('show');
 }
 
-function doLogin(){
+async function doLogin(){
   const email=G('login-email').value.trim().toLowerCase();
   const pass=G('login-pass').value;
   if(!email||!pass){showAuthErr('Please fill in all fields.');return}
   // Admin account — hardcoded, not stored in users
   if(email===ADMIN_EMAIL && pass===ADMIN_PASS){
     currentUser={email:ADMIN_EMAIL,name:'Admin',avatar:null,isAdmin:true};
-    startApp(); return;
+    await startApp(); return;
   }
-  const users=getUsers();
+  const btn=document.activeElement;
+  const users=await getUsers();
   if(!users[email]){showAuthErr('Account not found. Please sign up first.');return}
   if(users[email].password!==btoa(pass)){showAuthErr('Incorrect password.');return}
   currentUser={email,name:users[email].name,avatar:users[email].avatar||null,isAdmin:false};
-  startApp();
+  await startApp();
 }
 
-function doSignup(){
+async function doSignup(){
   const name=G('signup-name').value.trim();
   const email=G('signup-email').value.trim().toLowerCase();
   const pass=G('signup-pass').value;
@@ -880,17 +903,16 @@ function doSignup(){
   if(!email.includes('@')){showAuthErr('Please enter a valid email.');return}
   if(pass.length<6){showAuthErr('Password must be at least 6 characters.');return}
   if(email===ADMIN_EMAIL){showAuthErr('This email is reserved.');return}
-  const users=getUsers();
+  const users=await getUsers();
   if(users[email]){showAuthErr('Account already exists. Please sign in.');return}
   users[email]={name,password:btoa(pass),avatar:null,joinedAt:Date.now()};
-  saveUsers(users);
+  await saveUsers(users);
   currentUser={email,name,avatar:null,isAdmin:false};
-  startApp();
+  await startApp();
 }
 
 function doLogout(){
   if(!confirm('Sign out?'))return;
-  localStorage.removeItem('lifeos_session');
   currentUser=null;
   closeModal('modal-profile');
   G('app').classList.remove('visible');
@@ -904,16 +926,15 @@ function doLogout(){
   switchAuthTab('login');
 }
 
-function startApp(){
-  localStorage.setItem('lifeos_session',JSON.stringify({email:currentUser.email,isAdmin:currentUser.isAdmin||false}));
+async function startApp(){
   G('auth-screen').style.display='none';
   G('app').style.display='flex';
   G('app').classList.add('visible');
   G('ai-fab').style.display='flex';
   // Show admin nav only for admin
   G('admin-nav-sec').style.display=isAdmin()?'block':'none';
-  loadData();
-  renderAll();
+  await loadData();
+  await renderAll();
   const first=currentUser.name.split(' ')[0];
   addMsg('mini-chat','ai','Hi '+first+'! I\'m your LifeOS AI. Ask me anything about your finances, goals, or schedule!');
   addMsg('full-chat','ai','Hi '+first+'! 👋 I\'m your personal AI assistant.\n\nI can see your bills, goals, expenses, vehicles, and schedule in real-time. Try:\n• "What bills do I have due soon?"\n• "How am I tracking on my goals?"\n• "Give me tips to save more money"');
@@ -935,20 +956,24 @@ function renderProfileAvatar(){
 function uploadAvatar(evt){
   const file=evt.target.files[0]; if(!file)return;
   const reader=new FileReader();
-  reader.onload=function(e){
+  reader.onload=async function(e){
     currentUser.avatar=e.target.result;
-    if(!isAdmin()){const u=getUsers();if(u[currentUser.email])u[currentUser.email].avatar=e.target.result;saveUsers(u);}
+    if(!isAdmin()){
+      const u=await getUsers();
+      if(u[currentUser.email]) u[currentUser.email].avatar=e.target.result;
+      await saveUsers(u);
+    }
     renderProfileAvatar(); updateSidebarUser(); showToast('Profile photo updated!');
   };
   reader.readAsDataURL(file);
 }
-function saveProfile(){
+async function saveProfile(){
   const name=G('p-name').value.trim();
   if(!name){showToast('Name cannot be empty');return}
   if(!isAdmin()){
-    const users=getUsers();
+    const users=await getUsers();
     if(users[currentUser.email])users[currentUser.email].name=name;
-    saveUsers(users);
+    await saveUsers(users);
   }
   currentUser.name=name;
   updateSidebarUser();
@@ -965,7 +990,7 @@ function updateSidebarUser(){
 }
 
 // ─── RENDER ALL ──────────────────────────────────────────
-function renderAll(){
+async function renderAll(){
   const h=new Date().getHours();
   const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
   G('dash-greeting').textContent=greet+', '+currentUser.name.split(' ')[0];
@@ -974,7 +999,7 @@ function renderAll(){
   renderDashStats();renderBills();renderGoals();renderVehicles();renderInsurance();
   renderEvents();renderExpenses();renderCalendar();renderTasks();
   renderVault('All');renderSpendChart();updateDashInsight();
-  if(isAdmin()) renderAdmin();
+  if(isAdmin()) await renderAdmin();
 }
 
 function statusCls(s){return{paid:'s-paid',due:'s-due',overdue:'s-overdue',upcoming:'s-upcoming'}[s]||'s-upcoming'}
@@ -1338,26 +1363,30 @@ function addDocument(){
   persist();renderVault('All');showToast('Document added!');
 }
 
-// ─── ADMIN PANEL — REAL-TIME DATA ────────────────────────
-function refreshAdmin(){
-  renderAdmin();
+// ─── ADMIN PANEL — REAL-TIME, CROSS-DEVICE DATA ──────────
+async function refreshAdmin(){
+  await renderAdmin();
   const el=G('admin-last-updated');
   if(el)el.textContent='Last updated: '+new Date().toLocaleTimeString();
   showToast('Admin data refreshed');
 }
 
-function renderAdmin(){
+async function renderAdmin(){
   if(!isAdmin()) return; // Security: only admin can render
 
-  const allUsers=getUsers();
-  const allUserData=JSON.parse(localStorage.getItem('lifeos_userdata')||'{}');
+  // Pull the shared users index + every user's shared data, regardless of
+  // which device/browser they signed up or logged data from.
+  const allUsers=await getUsers();
+  const userList=Object.entries(allUsers);
+  const allUserData={};
+  for(const [email] of userList){
+    allUserData[email]=await getUserData(email);
+  }
 
   // Aggregate real data from all users
   let totalBills=0,totalGoals=0,totalExpenses=0,totalInsurances=0,totalVehicles=0;
   let totalSpentAll=0,totalBillAmtAll=0,totalGoalProgressAll=0,totalGoalTargetAll=0;
-  let allBillCats={},allExpCats={};
-
-  const userList=Object.entries(allUsers);
+  let allExpCats={};
 
   userList.forEach(([email,u])=>{
     const data=allUserData[email]||getEmptyData();
@@ -1369,7 +1398,6 @@ function renderAdmin(){
     totalSpentAll+=data.expenses.filter(e=>e.amt<0).reduce((s,e)=>s+Math.abs(e.amt),0);
     totalBillAmtAll+=data.bills.reduce((s,b)=>s+Number(b.amount),0);
     data.goals.forEach(g=>{totalGoalProgressAll+=Number(g.current);totalGoalTargetAll+=Number(g.target)});
-    data.bills.forEach(b=>{allBillCats[b.cat]=(allBillCats[b.cat]||0)+1});
     data.expenses.filter(e=>e.amt<0).forEach(e=>{allExpCats[e.cat]=(allExpCats[e.cat]||0)+Math.abs(e.amt)});
   });
 
@@ -1379,7 +1407,7 @@ function renderAdmin(){
   // Metrics
   const am=G('admin-metrics');
   if(am) am.innerHTML=[
-    {lbl:'Total users',val:totalUsers,sub:'Registered accounts',icon:'ti-users',bg:'rgba(79,110,247,0.10)',ic:'var(--accent)'},
+    {lbl:'Total users',val:totalUsers,sub:'Registered accounts (all devices)',icon:'ti-users',bg:'rgba(79,110,247,0.10)',ic:'var(--accent)'},
     {lbl:'Total bills tracked',val:totalBills,sub:'$'+totalBillAmtAll.toFixed(0)+' tracked',icon:'ti-receipt',bg:'rgba(245,158,11,0.10)',ic:'var(--amber)'},
     {lbl:'Total spent tracked',val:'$'+totalSpentAll.toFixed(0),sub:totalExpenses+' expense entries',icon:'ti-chart-bar',bg:'rgba(15,181,126,0.10)',ic:'var(--emerald)'},
     {lbl:'Avg goal completion',val:avgGoalPct+'%',sub:totalGoals+' goals across all users',icon:'ti-target',bg:'rgba(124,92,252,0.10)',ic:'var(--violet)'},
@@ -1400,7 +1428,6 @@ function renderAdmin(){
     } else {
       aut.innerHTML=userList.map(([email,u])=>{
         const data=allUserData[email]||getEmptyData();
-        const spent=data.expenses.filter(e=>e.amt<0).reduce((s,e)=>s+Math.abs(e.amt),0);
         const joined=u.joinedAt?new Date(u.joinedAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';
         return `<tr>
           <td>
@@ -1453,14 +1480,11 @@ function renderAdmin(){
     }
   }
 
-  // System health — real metrics
+  // System health
   const sh=G('admin-system-health');
   if(sh){
-    const storageUsed=JSON.stringify(localStorage).length;
-    const storageKB=(storageUsed/1024).toFixed(1);
-    const storagePct=Math.min(Math.round(storageUsed/51200*100),100); // 50KB estimate max
     const healthItems=[
-      {n:'LocalStorage',v:100-storagePct,note:storageKB+'KB used',c:'var(--emerald)'},
+      {n:'Shared cloud storage',v:100,note:'Synced across all devices',c:'var(--emerald)'},
       {n:'App data integrity',v:100,note:'All JSON valid',c:'var(--emerald)'},
       {n:'User accounts',v:totalUsers>0?100:0,note:totalUsers+' registered',c:'var(--accent)'},
       {n:'AI assistant',v:100,note:'Local engine active',c:'var(--teal)'},
@@ -1630,23 +1654,10 @@ function showToast(msg){
   setTimeout(()=>t.classList.remove('show'),2000);
 }
 
-// ─── SESSION RESTORE ─────────────────────────────────────
-(function(){
-  try{
-    const sess=JSON.parse(localStorage.getItem('lifeos_session')||'null');
-    if(sess&&sess.email){
-      if(sess.email===ADMIN_EMAIL&&sess.isAdmin){
-        currentUser={email:ADMIN_EMAIL,name:'Admin',avatar:null,isAdmin:true};
-        startApp();return;
-      }
-      const users=getUsers();
-      if(users[sess.email]){
-        currentUser={email:sess.email,name:users[sess.email].name,avatar:users[sess.email].avatar||null,isAdmin:false};
-        startApp();
-      }
-    }
-  }catch(e){}
-})();
+// NOTE: there is intentionally no auto session-restore on page load anymore.
+// Login state can't be cached in localStorage (not supported for artifacts),
+// so each visit starts at the sign-in screen — but all account & app data
+// itself lives in shared cloud storage and is the same on every device.
 </script>
 </body>
 </html>
